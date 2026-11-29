@@ -92,6 +92,11 @@ const battleEvents = [
                 roundName: "戦闘ログ (101〜200ターン)",
                 url: "./勢力内戦（近距離カップ🏆）261101/101-200.html",
                 description: "戦闘詳細"
+            },
+            {
+                roundName: "短編ストーリー",
+                url: "./勢力内戦（近距離カップ🏆）261101/novel.html",
+                description: "Created by Gemini"
             }
         ]
     },
