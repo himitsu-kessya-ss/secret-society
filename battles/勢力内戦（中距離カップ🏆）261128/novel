@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>秘密結社 勢力内戦「中距離カップ🏆」完全戦記</title>
+<style>
+  :root {
+    --bg-main: #070b14;
+    --bg-card: rgba(15, 23, 42, 0.9);
+    --border-glow: rgba(56, 189, 248, 0.35);
+    --accent-cyan: #38bdf8;
+    --accent-gold: #fbbf24;
+    --accent-purple: #a855f7;
+    --text-main: #e2e8f0;
+    --text-muted: #94a3b8;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: var(--bg-main);
+    background-image: 
+      radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.09) 0%, transparent 45%),
+      radial-gradient(circle at 88% 82%, rgba(251, 191, 36, 0.07) 0%, transparent 45%),
+      linear-gradient(to bottom, #050810, #0d1526);
+    color: var(--text-main);
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+    line-height: 2.0;
+    padding: 40px 16px;
+  }
+
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    background: var(--bg-card);
+    border: 1px solid var(--border-glow);
+    border-radius: 16px;
+    box-shadow: 0 0 50px rgba(0, 0, 0, 0.85), inset 0 0 24px rgba(56, 189, 248, 0.06);
+    padding: 54px 46px;
+  }
+
+  header {
+    text-align: center;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.28);
+    padding-bottom: 36px;
+    margin-bottom: 42px;
+  }
+
+  .sub-badge {
+    display: inline-block;
+    font-size: 0.8rem;
+    letter-spacing: 0.22em;
+    color: var(--accent-cyan);
+    border: 1px solid var(--accent-cyan);
+    padding: 5px 16px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+    background: rgba(56, 189, 248, 0.1);
+  }
+
+  h1 {
+    font-size: 2.05rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    color: #f8fafc;
+    text-shadow: 0 0 20px rgba(56, 189, 248, 0.45);
+    margin-bottom: 12px;
+  }
+
+  .meta-info {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    letter-spacing: 0.12em;
+  }
+
+  h2.chapter-title {
+    font-size: 1.25rem;
+    color: var(--accent-cyan);
+    letter-spacing: 0.08em;
+    margin: 48px 0 24px;
+    padding-left: 14px;
+    border-left: 4px solid var(--accent-cyan);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  h2.chapter-title span.turn-tag {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    font-family: monospace;
+    letter-spacing: 0.12em;
+  }
+
+  p {
+    margin-bottom: 24px;
+    font-size: 1.04rem;
+    text-align: justify;
+  }
+
+  .pilot {
+    color: #ffffff;
+    font-weight: 700;
+    border-bottom: 1px dashed rgba(56, 189, 248, 0.65);
+    padding: 0 2px;
+  }
+
+  .mecha {
+    color: #93c5fd;
+    font-size: 0.94em;
+  }
+
+  /* 通信セリフボックス */
+  .dialogue {
+    position: relative;
+    margin: 24px 0;
+    padding: 15px 22px;
+    background: rgba(11, 18, 33, 0.92);
+    border-left: 4px solid var(--accent-cyan);
+    border-radius: 0 10px 10px 0;
+    font-weight: 600;
+    color: #f8fafc;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  }
+
+  .dialogue .speaker {
+    display: block;
+    font-size: 0.74rem;
+    letter-spacing: 0.14em;
+    color: var(--accent-cyan);
+    margin-bottom: 5px;
+    font-family: monospace;
+  }
+
+  /* 掛け合い用マルチセリフボックス */
+  .dialogue.multi {
+    border-left-color: var(--accent-purple);
+    background: linear-gradient(90deg, rgba(168, 85, 247, 0.09), rgba(11, 18, 33, 0.95));
+  }
+
+  .dialogue.multi .speaker {
+    color: #d8b4fe;
+  }
+
+  .dialogue.multi p {
+    margin-bottom: 10px;
+    font-size: 0.98rem;
+  }
+
+  .dialogue.multi p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* クライマックス用セリフボックス */
+  .dialogue.dramatic {
+    border-left-color: var(--accent-gold);
+    background: linear-gradient(90deg, rgba(251, 191, 36, 0.14), rgba(11, 18, 33, 0.96));
+  }
+
+  .dialogue.dramatic .speaker {
+    color: var(--accent-gold);
+  }
+
+  .scene-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 46px 0;
+    color: var(--accent-cyan);
+    font-size: 0.85rem;
+    letter-spacing: 0.3em;
+    opacity: 0.75;
+  }
+
+  .scene-divider::before,
+  .scene-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.45), transparent);
+    margin: 0 18px;
+  }
+
+  /* 優勝バナー */
+  .champion-box {
+    margin-top: 50px;
+    padding: 32px;
+    text-align: center;
+    border-radius: 14px;
+    background: radial-gradient(circle at center, rgba(251, 191, 36, 0.2) 0%, rgba(15, 23, 42, 0.96) 80%);
+    border: 1px solid rgba(251, 191, 36, 0.55);
+    box-shadow: 0 0 30px rgba(251, 191, 36, 0.18);
+  }
+
+  .champion-label {
+    font-size: 0.88rem;
+    letter-spacing: 0.25em;
+    color: var(--accent-gold);
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+
+  .champion-name {
+    font-size: 1.9rem;
+    font-weight: 800;
+    color: #ffffff;
+    text-shadow: 0 0 14px rgba(251, 191, 36, 0.65);
+  }
+
+  .champion-mecha {
+    font-size: 1rem;
+    color: #fde68a;
+    margin-top: 6px;
+  }
+
+  /* 参戦パイロット一覧 */
+  .roster-section {
+    margin-top: 46px;
+    padding-top: 28px;
+    border-top: 1px solid rgba(148, 163, 184, 0.22);
+  }
+
+  .roster-title {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    letter-spacing: 0.18em;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+
+  .roster-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 10px;
+    font-size: 0.86rem;
+  }
+
+  .roster-item {
+    background: rgba(15, 23, 42, 0.65);
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    padding: 10px 14px;
+    border-radius: 8px;
+    color: var(--text-muted);
+  }
+
+  .roster-item strong {
+    color: #e2e8f0;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  @media (max-width: 600px) {
+    .container {
+      padding: 30px 20px;
+    }
+    h1 {
+      font-size: 1.5rem;
+    }
+    h2.chapter-title {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="sub-badge">SECRET SOCIETY // COMPLETE BATTLE CHRONICLE</div>
+    <h1>秘密結社 勢力内戦「中距離カップ🏆」</h1>
+    <div class="meta-info">PARTICIPANTS: 12 PILOTS &nbsp;|&nbsp; TOTAL TURNS: 96</div>
+  </header>
+
+  <main>
+    <h2 class="chapter-title">第一章：静寂を破る盾と矛 <span class="turn-tag">TURN 01 — 17</span></h2>
+
+    <p>深い宇宙の静寂を切り裂くように、十二の閃光が中距離宙域へと散開した。秘密結社の頂点を決める「中距離カップ」の幕開けである。各機のセンサーが無数のジャミングと熱源を捉え、誰もが息を呑んで最初の一手を窺う中、距離五十六の宙域で火蓋を切ったのは、<span class="mecha">リジェネレイトガンダム（突撃形態）</span>を駆る<span class="pilot">Marc</span>と、<span class="mecha">フォースインパルス</span>の<span class="pilot">アラン</span>だった。</p>
+
+    <p>Marcが回避機動を取りながら放ったミサイルポッドの雨は、フォースインパルスのフェイズシフト装甲に弾かれ、虚空に無数の火花を散らす。対するアランはゆっくりと距離を取りつつ、濃密なジャミングの向こうへ勘を頼りにメガ粒子砲を解き放ったが、Marcは漆黒のA.B.C.マントを翻して光の奔流を完璧に受け流す。鉄壁の盾と盾がぶつかり合う重厚な序奏の直後、戦場の緊張感を一瞬で吹き飛ばす可愛らしい声が通信回線に割り込んだ。</p>
+
+    <div class="dialogue">
+      <span class="speaker">COMMS // オロ🎃ミン（ユーリ）</span>
+      「ねぇねぇご主人様！ 今日もがんばったから、最高においしいお肉を山盛りちょうだいニャン！」
+    </div>
+
+    <p><span class="mecha">ユーリ</span>を駆る<span class="pilot">オロ🎃ミン</span>は、無邪気な笑顔の裏に恐るべき『霊魂摂取』の牙を隠し、未確認飛行物体じみた軌跡を描いて戦場を駆け抜ける。その前に立ちはだかったのは、<span class="mecha">ドレッドノートイータΨ</span>の<span class="pilot">炎のナイト</span>と、彼を的確にナビゲートするオペレーターの<span class="pilot">エア</span>だ。</p>
+
+    <div class="dialogue multi">
+      <span class="speaker">COMMS // 炎のナイト ＆ エア</span>
+      <p>炎のナイト：「見つけた！」</p>
+      <p>エア：「逃しません！ 敵機補足！！」</p>
+      <p>炎のナイト：「★ザスタバ・スティグマト 最大出力！！！」</p>
+    </div>
+
+    <p>息の合ったコンビネーションで立体機動を繰り出し、戦場を縦横無尽に舞う二人。しかし激戦の熱気の中では、思わず「ーッ！！ちょっとエア！？」「すみません、操作を間違えました・・・」と冷や汗をかく一幕もあり、張り詰めた戦場に人間味あふれる彩りを添えていた。</p>
+
+    <p>戦域のあちこちでも、それぞれの信念と個性が激しい火花を散らしていた。<span class="mecha">ネブラブリッツ</span>の<span class="pilot">リーア</span>はミラージュコロイドとビームバリアを駆使し、★マガノシラホコを携えて鋭く間合いを詰める。対する<span class="mecha">νガンダム（イボルブ）</span>の<span class="pilot">新米パイロット</span>は、ミサイルランチャーを乱射しながら「こしいぶきおいしい」「仁多米おいしい」と極上のブランド米への愛を堂々と叫び続け、周囲のパイロットたちを困惑させる。</p>
+
+    <p>一方で、<span class="mecha">パワードジムカーディガン</span>に乗る<span class="pilot">キッド</span>は研ぎ澄まされた感覚で敵の足を止め、サブウェポンと★ビーム・マシンガンの巧みな連射で着実に戦線を支えていた。そこへ割って入ったのが、<span class="mecha">ゼルガード</span>の<span class="pilot">シン・アスカ</span>だ。2連装ビーム・キャノンの圧倒的な火力を振りかざし、キッドや炎のナイト、リーアと次々に激しい撃ち合いを演じながら戦場を強引にねじ伏せにかかる。</p>
+
+    <div class="scene-divider">PHASE 02 // CHAOS &amp; CLASH</div>
+
+    <h2 class="chapter-title">第二章：乱戦の渦と魂の咆哮 <span class="turn-tag">TURN 18 — 59</span></h2>
+
+    <p>戦いが中盤へ差し掛かると、各機の切り札とパイロットたちの執念が真正面から激突し始める。二十一ターン目、戦場に響き渡ったのは<span class="mecha">柿崎専用VF-1Aバルキリー</span>を駆る<span class="pilot">アイアンサウス</span>の悲鳴だった。マイクロミサイルで果敢に攻めていた彼だったが、<span class="mecha">リジェネレイトガンダム</span>の<span class="pilot">スパイク</span>が放った巧みな挑発と対空メガ粒子砲のクリティカルを浴び、機体の自由を完全に奪われてしまう。</p>
+
+    <div class="dialogue multi">
+      <span class="speaker">COMMS // スパイク ＆ アイアンサウス</span>
+      <p>スパイク：「どこにも力なんか入れて無い。お前の無駄な力を利用しただけだ。力の流れをコントロールするんだよ。そのためには、どんな動きにも対応出来るように全身の力を抜いて、そう、水にたいになるってことだ。」</p>
+      <p>アイアンサウス：「あ、あの～……出られないので助けて貰ってもいいですか………？」</p>
+      <p>スパイク：「賞金の女神には前髪しかねえって言うだろ」</p>
+    </div>
+
+    <p>クールな決め台詞とともにアイアンサウスを撃墜したスパイクは、さらにリーアの電子機器を乗っ取って麻痺させるなど、狡猾かつ華麗な立ち回りで存在感を放つ。その一方で、戦場には次々と脱落者の爆炎が上がり始めていた。粘り強く戦い抜いたキッドは、アランの「いちりゅうの あんこくせかいの おうと なるのだ」という不敵な宣言の前に散り、米への愛を貫いた新米パイロットも、シン・アスカの猛攻を浴びて「ボンバーマン」という謎の言葉を残して戦場を去った。</p>
+
+    <p>異彩を放っていたのは、<span class="mecha">ガンダムエルオーブースター</span>を駆る<span class="pilot">キュゥべえ</span>だ。炎のナイトの猛攻を受けて機体が黄金のオーラに包まれると、お返しとばかりに必殺技を叩き込み、直後にオーバーヒートを起こして「………」と沈黙する不気味な存在感を見せつける。しかし四十七ターン目、炎のナイトとエアの「正義は今！ここに在り！」「はい！勝てば官軍！次に行きましょう！」という完璧な連携に捉えられ、「きゅっぷぃ……」と静かに消えていった。</p>
+
+    <p>さらに、縦横無尽に暴れ回っていたオロ🎃ミンにも転機が訪れる。三十七ターン目、プレッシャーをかけながら仕留めにかかったその瞬間、アランの鮮烈なカウンターが炸裂したのだ。「きゃ〜んっ！？ ご主人様ぁ、たすけてにゃん！ あいつらボクをいじめたんだにゃ〜！（涙）」と涙目で通信を残し、オロ🎃ミンもまた戦線から離脱する。</p>
+
+    <p>そして、この混戦の中で誰よりも熱い魂を燃やしたのが、<span class="mecha">バスターガンダム</span>の<span class="pilot">ヴォルド</span>だった。「今日こそ、父と母の仇、取らせてもらう！」「男は顔じゃない！ 数でもない！」と叫びながら★対装甲散弾砲を叩き込み、五十八ターン目にはドレッドノートイータΨのPS装甲を貫通して炎のナイトとエアのコンビを撃破。続く五十九ターン目には、満身創痍でなお食い下がるシン・アスカをも仕留め、「すっごい！ まるで人間並みのうごきじゃないか！」と歓喜の声を上げた。リーアもまた、弾切れの機体で最後まで諦めずMarcへ一矢報いた末に力尽き、戦場に残る機体はついに四機へと絞られた。</p>
+
+    <div class="scene-divider">FINAL PHASE // EXHAUSTION</div>
+
+    <h2 class="chapter-title">第三章：極限の消耗戦、そして九十六ターン目 <span class="turn-tag">TURN 60 — 96</span></h2>
+
+    <p>終盤戦の宇宙は、残された弾薬とエネルギーの一滴を奪い合う過酷な消耗戦へと突入していた。残るはMarc、スパイク、アラン、そしてヴォルドの四名。ヴォルドは残弾が底を突きながらも「頑張ってくれよ！…ガソリン食わずにな！」「ギャリア、パーンチッ！」と気迫だけでスパイクに痛打を与えるなど凄まじい粘りを見せたが、七十四ターン目、ついにMarcの追撃を受けて膝をつく。</p>
+
+    <div class="dialogue">
+      <span class="speaker">COMMS // ヴォルド（バスターガンダム）</span>
+      「・・・やっぱり、ハイオクじゃないとだめか。」
+    </div>
+
+    <p>渋い呟きを残して散ったヴォルドを見送り、戦いは三つ巴の最終局面へ。ここからの攻防はまさに執念の塊だった。スパイクはすでに武装の弾丸もエネルギーも尽き果てていたが、八十六ターン目にリジェネレイトガンダムの自己再生機能を発動させて奇跡的に戦線へ踏みとどまる。一方のアランも「ヌルヌルしています」「たるおじばくを たのむ」「いろんなシェイミを ついかできます」と奇妙な通信を飛ばしながらメガ粒子砲で粘り強く立ち回る。</p>
+
+    <p>しかし、冷静に距離を保ち続けていたMarcのミサイルポッドは、確実に二人の体力を削り取っていた。九十二ターン目、突然の閃きとともに放たれたMarcの一斉射撃がアランを直撃する。「うーん。 なかなか きびしいね……」と呟きを残してフォースインパルスが爆散すると、広大な宇宙に残されたのは二機のリジェネレイトガンダムだけとなった。</p>
+
+    <p>九十三ターン目から始まる最後の一騎打ち。丸腰同然となりながらも、スパイクは挑発と体当たり同然の足止め攻撃で最後の最後まで勝利を諦めない。対するMarcもまた、残りわずかとなったミサイルポッドとエネルギーを慎重に見極め、的確にダメージを重ねていく。そして迎えた九十六ターン目――幾度となく繰り返された交錯の果て、Marcの放ったミサイルがスパイクの機体を捉え、その巨体が静かに傾いだ。</p>
+
+    <div class="dialogue dramatic">
+      <span class="speaker">FINAL TRANSMISSION // スパイク（リジェネレイトガンダム）</span>
+      「いや、もう、もういんだ。もう、終わったことだ。」
+    </div>
+
+    <p>静かな諦念とともに通信が途絶え、爆炎の向こうに<span class="pilot">Marc</span>の機体が悠然と浮かび上がる。十二人の個性がぶつかり合い、笑いあり、熱い叫びあり、そして極限の意地が交錯した九十六ターンに及ぶ長い戦いは、こうして幕を下ろしたのだった[cite: 4]。</p>
+
+    <div class="champion-box">
+      <div class="champion-label">🏆 TOURNAMENT CHAMPION 🏆</div>
+      <div class="champion-name">Marc</div>
+      <div class="champion-mecha">リジェネレイトガンダム（突撃形態）</div>
+    </div>
+  </main>
+
+  <footer class="roster-section">
+    <div class="roster-title">ALL 12 PARTICIPANTS</div>
+    <div class="roster-grid">
+      <div class="roster-item"><strong>Marc</strong>リジェネレイトガンダム(突撃形態)</div>
+      <div class="roster-item"><strong>スパイク</strong>リジェネレイトガンダム</div>
+      <div class="roster-item"><strong>アラン</strong>フォースインパルス</div>
+      <div class="roster-item"><strong>ヴォルド</strong>バスターガンダム</div>
+      <div class="roster-item"><strong>炎のナイト</strong>ドレッドノートイータΨ</div>
+      <div class="roster-item"><strong>リーア</strong>ネブラブリッツ</div>
+      <div class="roster-item"><strong>シン・アスカ</strong>ゼルガード</div>
+      <div class="roster-item"><strong>キュゥべえ</strong>ガンダムエルオーブースター</div>
+      <div class="roster-item"><strong>オロ🎃ミン</strong>ユーリ</div>
+      <div class="roster-item"><strong>新米パイロット</strong>νガンダム(イボルブ)</div>
+      <div class="roster-item"><strong>キッド</strong>パワードジムカーディガン</div>
+      <div class="roster-item"><strong>アイアンサウス</strong>柿崎専用VF-1A バルキリー(G)</div>
+    </div>
+  </footer>
+</div>
+
+</body>
+</html>
