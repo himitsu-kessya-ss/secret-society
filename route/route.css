@@ -144,39 +144,58 @@ button:hover {
     color: #64b5f6;
 }
 
+/* ==========================================
+   ▼ スクロール枠と固定ヘッダーのチラつき防止対策
+========================================== */
 .table-scroll-container {
+    position: relative;
     overflow-x: auto;
     max-height: 600px;
     overflow-y: auto;
     border: 1px solid #223454;
+    background-color: #14223d; /* ヘッダーと同系色の不透明背景で隙間透けを防止 */
+    isolation: isolate;        /* 内部レイヤーの透け・重なり干渉を遮断 */
 }
 
 table {
     width: 100%;
-    border-collapse: collapse;
+    border-collapse: separate; /* sticky th の上端境界ズレ・チラつきを軽減 */
+    border-spacing: 0;
     background: #0d1424;
     margin-top: 0;
     font-size: 13px;
 }
 
 th, td {
-    border: 1px solid #223454;
+    border-right: 1px solid #223454;
+    border-bottom: 1px solid #223454;
     padding: 8px 4px;
     text-align: center;
 }
 
+th:first-child, td:first-child {
+    border-left: 1px solid #223454;
+}
+
+thead tr:first-child th {
+    border-top: 1px solid #223454;
+}
+
 th {
-    background: #14223d;
+    background-color: #14223d;
     color: #8ab4f8;
     font-size: 12px;
     position: sticky;
     top: 0;
-    z-index: 10;
+    z-index: 20;
+    background-clip: padding-box;
+    box-shadow: 0 -6px 0 #14223d, 0 1px 0 #223454; /* 上端のわずかな隙間（約0.3mm）を塞ぐ */
 }
 
 .cost-th {
-    background: #1a2c4e !important;
+    background-color: #1a2c4e !important;
     color: #ffca28 !important;
+    box-shadow: 0 -6px 0 #1a2c4e, 0 1px 0 #223454;
 }
 
 td.name-col {
@@ -194,6 +213,40 @@ td.name-col {
     color: #8da4c4;
 }
 
+/* ==========================================
+   ▼ No. 選択ボタンと途中累計コスト表示用スタイル
+========================================== */
+.no-select-btn {
+    background: #172a4a;
+    color: #90caf9;
+    border: 1px solid #4a75ab;
+    border-radius: 3px;
+    padding: 2px 8px;
+    margin-top: 0;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.no-select-btn:hover {
+    background: #234070;
+    color: #fff;
+}
+
+.no-select-btn.is-active {
+    background: #ffca28;
+    color: #0b0f19;
+    border-color: #ffca28;
+}
+
+tr.is-partial-start td {
+    background-color: rgba(255, 202, 40, 0.14);
+}
+
+tr.is-partial-included td {
+    background-color: rgba(100, 181, 246, 0.08);
+}
+
 .total-box {
     background: #131c31;
     border: 1px solid #2b4c7e;
@@ -201,10 +254,19 @@ td.name-col {
     margin-top: 20px;
 }
 
+.partial-total-box {
+    border-color: #ffca28;
+    background: #121b2e;
+}
+
 .total-box h3 {
     margin-top: 0;
     color: #64b5f6;
     font-size: 16px;
+}
+
+.partial-total-box h3 {
+    color: #ffca28;
 }
 
 .total-value {
@@ -248,13 +310,13 @@ td.name-col {
    ▼ NT列の条件付き背景色用クラス（ダークテーマ対応）
 ========================================== */
 .nt-cell-blue {
-    background-color: rgba(33, 150, 243, 0.25) !important; /* ダークに馴染む薄水色 */
+    background-color: #14324d !important; /* 半透明による透けを防ぐ不透明トーン */
     color: #90caf9 !important;
     font-weight: bold;
 }
 
 .nt-cell-red {
-    background-color: rgba(244, 67, 54, 0.25) !important;  /* ダークに馴染む薄赤色 */
+    background-color: #4a1c24 !important;  /* 半透明による透けを防ぐ不透明トーン */
     color: #ef9a9a !important;
     font-weight: bold;
 }
