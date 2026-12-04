@@ -6,7 +6,11 @@ let routeData = [];
 let filteredMechList = []; 
 let allMachineNames = []; // あいまい検索サジェスト用の機体名リスト
 let currentPage = 1;
-const itemsPerPage = 100; 
+const itemsPerPage = 100;
+
+// 途中累計コスト計算用に現在のルート機体リストと選択中インデックスを保持
+let currentRouteMechNames = [];
+let activePartialStartIndex = null;
 
 // 1. 共通ヘッダー読み込み ＆ タブ切り替えの設定
 document.addEventListener('DOMContentLoaded', () => {
@@ -63,6 +67,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const nextBtn = document.getElementById("nextBtn");
     if (nextBtn) nextBtn.addEventListener("click", nextPage);
+
+    // ルート構成テーブルの「No」ボタンクリック（イベント委任）
+    const tableBody = document.getElementById("tableBody");
+    if (tableBody) {
+        tableBody.addEventListener("click", (event) => {
+            const btn = event.target.closest(".no-select-btn");
+            if (!btn) return;
+            const startIndex = Number(btn.dataset.index);
+            if (!Number.isNaN(startIndex)) {
+                togglePartialTotalCost(startIndex);
+            }
+        });
+    }
 
     // データの読み込み開始
     loadCSVData();
@@ -252,6 +269,107 @@ function getNtCellClass(ntValue) {
     return "";
 }
 
+// ▼ 途中累計コスト表示をリセットする関数
+function resetPartialTotalCost() {
+    activePartialStartIndex = null;
+    const box = document.getElementById("partialTotalBox");
+    if (box) {
+        box.style.display = "none";
+    }
+    const creditEl = document.getElementById("partialTotalCredit");
+    const fameEl = document.getElementById("partialTotalFame");
+    const rangeEl = document.getElementById("partialRangeText");
+    if (creditEl) creditEl.innerText = "0";
+    if (fameEl) fameEl.innerText = "0";
+    if (rangeEl) rangeEl.innerText = "対象区間： -";
+
+    updateRouteRowHighlights();
+}
+
+// ▼ 選択中の途中開始インデックスに応じて行・ボタンの見た目を更新する関数
+function updateRouteRowHighlights() {
+    const buttons = document.querySelectorAll("#tableBody .no-select-btn");
+    buttons.forEach(btn => {
+        const idx = Number(btn.dataset.index);
+        btn.classList.toggle("is-active", activePartialStartIndex === idx);
+    });
+
+    const rows = document.querySelectorAll("#tableBody tr[data-route-index]");
+    rows.forEach(tr => {
+        const idx = Number(tr.dataset.routeIndex);
+        tr.classList.remove("is-partial-start", "is-partial-included");
+        if (activePartialStartIndex !== null && idx >= activePartialStartIndex) {
+            if (idx === activePartialStartIndex) {
+                tr.classList.add("is-partial-start");
+            } else {
+                tr.classList.add("is-partial-included");
+            }
+        }
+    });
+}
+
+// ▼ 指定されたインデックスから末尾までの累計クレジット・名声を計算して表示する関数
+function togglePartialTotalCost(startIndex) {
+    if (
+        startIndex < 0 ||
+        startIndex >= currentRouteMechNames.length ||
+        currentRouteMechNames.length === 0
+    ) {
+        return;
+    }
+
+    // 同じ「No」ボタンを再度押した場合は非表示に戻す
+    if (activePartialStartIndex === startIndex) {
+        resetPartialTotalCost();
+        return;
+    }
+
+    activePartialStartIndex = startIndex;
+    const slicedNames = currentRouteMechNames.slice(startIndex);
+
+    let partialCredit = 0;
+    let partialFame = 0;
+
+    slicedNames.forEach(mechName => {
+        const mechInfo = mechDataList.find(row => row.some(col => col === mechName));
+        if (mechInfo) {
+            const creditNum = parseInt(String(mechInfo[18]).replace(/,/g, '')) || 0;
+            const fameNum = parseInt(String(mechInfo[14]).replace(/,/g, '')) || 0;
+            partialCredit += creditNum;
+            partialFame += fameNum;
+        }
+    });
+
+    const box = document.getElementById("partialTotalBox");
+    const titleEl = document.getElementById("partialTotalTitle");
+    const rangeEl = document.getElementById("partialRangeText");
+    const creditEl = document.getElementById("partialTotalCredit");
+    const fameEl = document.getElementById("partialTotalFame");
+
+    const startNo = startIndex + 1;
+    const endNo = currentRouteMechNames.length;
+    const startMechName = slicedNames[0];
+    const endMechName = slicedNames[slicedNames.length - 1];
+
+    if (titleEl) {
+        titleEl.innerText = `▼ 派生ルート総合計コスト（No.${startNo}「${startMechName}」〜 終点）`;
+    }
+    if (rangeEl) {
+        rangeEl.innerText = `対象区間： No.${startNo}（${startMechName}）〜 No.${endNo}（${endMechName}）［${slicedNames.length}機体分］`;
+    }
+    if (creditEl) {
+        creditEl.innerText = partialCredit.toLocaleString();
+    }
+    if (fameEl) {
+        fameEl.innerText = partialFame.toLocaleString();
+    }
+    if (box) {
+        box.style.display = "block";
+    }
+
+    updateRouteRowHighlights();
+}
+
 // 5. 機体一覧テーブルのレンダリング（ページネーション対応）
 function renderMechTable() {
     const tbody = document.getElementById("fullTableBody");
@@ -389,6 +507,9 @@ function nextPage() {
 
 // 6. 派生ルート検索処理（完全一致を最優先する検索ロジック）
 function searchRoute() {
+    currentRouteMechNames = [];
+    resetPartialTotalCost();
+
     if (mechDataList.length === 0 || routeData.length === 0) {
         alert("まだデータの読み込みが完了していません。");
         return;
@@ -499,6 +620,7 @@ function searchRoute() {
         return;
     }
 
+    currentRouteMechNames = [...routeNames];
     document.getElementById("routeDisplay").innerText = "派生ルート：" + routeNames.join(" ⇒ ");
 
     let tableHtml = "";
@@ -544,8 +666,8 @@ function searchRoute() {
             let ntClass = getNtCellClass(nt); // 背景色クラスの判定
 
             tableHtml += `
-                <tr>
-                    <td>${index + 1}</td>
+                <tr data-route-index="${index}">
+                    <td><button type="button" class="no-select-btn" data-index="${index}" title="この機体からの累計コストを表示">${index + 1}</button></td>
                     <td>${mechNo}</td>
                     <td class="name-col">${mechName}</td>
                     <td>${transform}</td>
@@ -576,8 +698,8 @@ function searchRoute() {
             `;
         } else {
             tableHtml += `
-                <tr>
-                    <td>${index + 1}</td>
+                <tr data-route-index="${index}">
+                    <td><button type="button" class="no-select-btn" data-index="${index}" title="この機体からの累計コストを表示">${index + 1}</button></td>
                     <td>-</td>
                     <td class="name-col">${mechName}</td>
                     <td colspan="24" style="color: #ff6b6b;">「機体一覧」CSVに詳細データが見つかりません</td>
