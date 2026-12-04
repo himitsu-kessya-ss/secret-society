@@ -308,7 +308,7 @@ function updateRouteRowHighlights() {
     });
 }
 
-// ▼ 指定されたインデックスから末尾までの累計クレジット・名声を計算して表示する関数
+// ▼ 選択した機体は所持済み前提で、次の派生機体から末尾までの累計クレジット・名声を計算して表示する関数
 function togglePartialTotalCost(startIndex) {
     if (
         startIndex < 0 ||
@@ -325,12 +325,13 @@ function togglePartialTotalCost(startIndex) {
     }
 
     activePartialStartIndex = startIndex;
-    const slicedNames = currentRouteMechNames.slice(startIndex);
+    const ownedMechName = currentRouteMechNames[startIndex];
+    const targetNames = currentRouteMechNames.slice(startIndex + 1);
 
     let partialCredit = 0;
     let partialFame = 0;
 
-    slicedNames.forEach(mechName => {
+    targetNames.forEach(mechName => {
         const mechInfo = mechDataList.find(row => row.some(col => col === mechName));
         if (mechInfo) {
             const creditNum = parseInt(String(mechInfo[18]).replace(/,/g, '')) || 0;
@@ -346,17 +347,24 @@ function togglePartialTotalCost(startIndex) {
     const creditEl = document.getElementById("partialTotalCredit");
     const fameEl = document.getElementById("partialTotalFame");
 
-    const startNo = startIndex + 1;
-    const endNo = currentRouteMechNames.length;
-    const startMechName = slicedNames[0];
-    const endMechName = slicedNames[slicedNames.length - 1];
+    const ownedNo = startIndex + 1;
 
     if (titleEl) {
-        titleEl.innerText = `▼ 派生ルート総合計コスト（No.${startNo}「${startMechName}」〜 終点）`;
+        titleEl.innerText = `▼ 派生ルート総合計コスト（No.${ownedNo}「${ownedMechName}」所持前提・中略）`;
     }
+
     if (rangeEl) {
-        rangeEl.innerText = `対象区間： No.${startNo}（${startMechName}）〜 No.${endNo}（${endMechName}）［${slicedNames.length}機体分］`;
+        if (targetNames.length === 0) {
+            rangeEl.innerText = `所持機体： No.${ownedNo}（${ownedMechName}）／後続の派生機体はありません`;
+        } else {
+            const firstTargetNo = startIndex + 2;
+            const lastTargetNo = currentRouteMechNames.length;
+            const firstTargetName = targetNames[0];
+            const lastTargetName = targetNames[targetNames.length - 1];
+            rangeEl.innerText = `所持機体： No.${ownedNo}（${ownedMechName}） → 計算対象： No.${firstTargetNo}（${firstTargetName}）〜 No.${lastTargetNo}（${lastTargetName}）［${targetNames.length}機体分］`;
+        }
     }
+
     if (creditEl) {
         creditEl.innerText = partialCredit.toLocaleString();
     }
@@ -667,7 +675,7 @@ function searchRoute() {
 
             tableHtml += `
                 <tr data-route-index="${index}">
-                    <td><button type="button" class="no-select-btn" data-index="${index}" title="この機体からの累計コストを表示">${index + 1}</button></td>
+                    <td><button type="button" class="no-select-btn" data-index="${index}" title="この機体を所持している前提での派生累計コストを表示">${index + 1}</button></td>
                     <td>${mechNo}</td>
                     <td class="name-col">${mechName}</td>
                     <td>${transform}</td>
@@ -699,7 +707,7 @@ function searchRoute() {
         } else {
             tableHtml += `
                 <tr data-route-index="${index}">
-                    <td><button type="button" class="no-select-btn" data-index="${index}" title="この機体からの累計コストを表示">${index + 1}</button></td>
+                    <td><button type="button" class="no-select-btn" data-index="${index}" title="この機体を所持している前提での派生累計コストを表示">${index + 1}</button></td>
                     <td>-</td>
                     <td class="name-col">${mechName}</td>
                     <td colspan="24" style="color: #ff6b6b;">「機体一覧」CSVに詳細データが見つかりません</td>
