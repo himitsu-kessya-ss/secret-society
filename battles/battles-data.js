@@ -126,56 +126,56 @@ const battleEvents = [
         ]
     },
     {
-        eventName: "定期勢力戦 12月 / Regular Faction Battle：Stardust vs -SecretSociety-",
+        eventName: "定期勢力戦'26.12月(vs星屑)",
         battles: [
             {
                 roundName: "大会概要",
-                url: "./定期勢力戦 12月 / Regular Faction Battle：Stardust vs -SecretSociety-/summary.html",
+                url: "./定期勢力戦'26.12月(vs星屑)/summary.html",
                 description: "レギュなど大会概要"
             },
             {
                 roundName: "大会結果まとめ",
-                url: "./定期勢力戦 12月 / Regular Faction Battle：Stardust vs -SecretSociety-/result.html",
+                url: "./定期勢力戦'26.12月(vs星屑)/result.html",
                 description: "勝敗やスコアなどの結果データ"
             },
             {
                 roundName: "戦闘ログ (1〜100ターン)",
-                url: "./定期勢力戦 12月 / Regular Faction Battle：Stardust vs -SecretSociety-/1-100.html",
+                url: "./定期勢力戦'26.12月(vs星屑)/1-100.html",
                 description: "戦闘詳細"
             },
             {
                 roundName: "戦闘ログ (101〜200ターン)",
-                url: "./定期勢力戦 12月 / Regular Faction Battle：Stardust vs -SecretSociety-/101-200.html",
+                url: "./定期勢力戦'26.12月(vs星屑)/101-200.html",
                 description: "戦闘詳細"
             },
             {
                 roundName: "戦闘ログ (201〜300ターン)",
-                url: "./定期勢力戦 12月 / Regular Faction Battle：Stardust vs -SecretSociety-/201-300.html",
+                url: "./定期勢力戦'26.12月(vs星屑)/201-300.html",
                 description: "戦闘詳細"
             },
             {
                 roundName: "戦闘ログ (301〜400ターン)",
-                url: "./定期勢力戦 12月 / Regular Faction Battle：Stardust vs -SecretSociety-/301-400.html",
+                url: "./定期勢力戦'26.12月(vs星屑)/301-400.html",
                 description: "戦闘詳細"
             }
         ]
     },
     {
-        eventName: "定期勢力戦 12月 / Regular Faction Battle：N.C.Creators vs -SecretSociety-",
+        eventName: "定期勢力戦'26.12月(vsNCC)",
         battles: [
             {
                 roundName: "大会概要",
-                url: "./定期勢力戦 12月 / Regular Faction Battle：N.C.Creators vs -SecretSociety-/summary.html",
+                url: "./定期勢力戦'26.12月(vsNCC)/summary.html",
                 description: "レギュなど大会概要"
             },
             {
                 roundName: "大会結果まとめ",
-                url: "./定期勢力戦 12月 / Regular Faction Battle：N.C.Creators vs -SecretSociety-/result.html",
+                url: "./定期勢力戦'26.12月(vsNCC)/result.html",
                 description: "勝敗やスコアなどの結果データ"
             },
             {
                 roundName: "戦闘ログ (1〜100ターン)",
-                url: "./定期勢力戦 12月 / Regular Faction Battle：N.C.Creators vs -SecretSociety-/1-100.html",
+                url: "./定期勢力戦'26.12月(vsNCC)/1-100.html",
                 description: "戦闘詳細"
             }
         ]
