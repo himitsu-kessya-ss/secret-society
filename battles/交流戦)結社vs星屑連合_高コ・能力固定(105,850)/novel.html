@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>交流戦）結社vs星屑連合_高コ・能力固定(105/850) 完全戦記</title>
+<style>
+  :root {
+    --bg-main: #060913;
+    --bg-card: rgba(13, 20, 38, 0.94);
+    --border-glow: rgba(56, 189, 248, 0.35);
+    --accent-cyan: #38bdf8;
+    --accent-gold: #fbbf24;
+    --accent-purple: #c084fc;
+    --accent-rose: #fb7185;
+    --text-main: #e2e8f0;
+    --text-muted: #94a3b8;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    background-color: var(--bg-main);
+    background-image: 
+      radial-gradient(circle at 15% 15%, rgba(56, 189, 248, 0.1) 0%, transparent 45%),
+      radial-gradient(circle at 85% 25%, rgba(251, 113, 133, 0.08) 0%, transparent 45%),
+      radial-gradient(circle at 50% 90%, rgba(251, 191, 36, 0.07) 0%, transparent 50%),
+      linear-gradient(to bottom, #04070f, #0b1224);
+    color: var(--text-main);
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+    line-height: 2.05;
+    padding: 40px 16px;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: var(--bg-card);
+    border: 1px solid var(--border-glow);
+    border-radius: 18px;
+    box-shadow: 0 0 60px rgba(0, 0, 0, 0.88), inset 0 0 28px rgba(56, 189, 248, 0.07);
+    padding: 56px 48px;
+  }
+
+  header {
+    text-align: center;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.28);
+    padding-bottom: 38px;
+    margin-bottom: 44px;
+  }
+
+  .sub-badge {
+    display: inline-block;
+    font-size: 0.78rem;
+    letter-spacing: 0.22em;
+    color: var(--accent-cyan);
+    border: 1px solid var(--accent-cyan);
+    padding: 5px 18px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+    background: rgba(56, 189, 248, 0.12);
+    font-weight: 700;
+  }
+
+  h1 {
+    font-size: 1.85rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #f8fafc;
+    text-shadow: 0 0 22px rgba(56, 189, 248, 0.45);
+    margin-bottom: 14px;
+  }
+
+  .versus-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    margin: 16px 0 14px;
+    font-weight: 800;
+    font-size: 1.05rem;
+  }
+
+  .team-pill {
+    padding: 5px 18px;
+    border-radius: 8px;
+    letter-spacing: 0.08em;
+  }
+
+  .team-pill.ss {
+    background: rgba(56, 189, 248, 0.15);
+    border: 1px solid rgba(56, 189, 248, 0.55);
+    color: #7dd3fc;
+  }
+
+  .team-pill.sl {
+    background: rgba(251, 113, 133, 0.15);
+    border: 1px solid rgba(251, 113, 133, 0.55);
+    color: #fda4af;
+  }
+
+  .vs-text {
+    color: var(--accent-gold);
+    font-family: monospace;
+    font-size: 1.15rem;
+  }
+
+  .meta-info {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    letter-spacing: 0.12em;
+  }
+
+  h2.chapter-title {
+    font-size: 1.26rem;
+    color: var(--accent-cyan);
+    letter-spacing: 0.06em;
+    margin: 50px 0 24px;
+    padding: 8px 16px;
+    border-left: 4px solid var(--accent-cyan);
+    background: linear-gradient(90deg, rgba(56, 189, 248, 0.1), transparent);
+    border-radius: 0 8px 8px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  h2.chapter-title.final {
+    color: var(--accent-gold);
+    border-left-color: var(--accent-gold);
+    background: linear-gradient(90deg, rgba(251, 191, 36, 0.12), transparent);
+  }
+
+  h2.chapter-title span.turn-tag {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    font-family: monospace;
+    letter-spacing: 0.12em;
+  }
+
+  p {
+    margin-bottom: 24px;
+    font-size: 1.04rem;
+    text-align: justify;
+  }
+
+  .pilot-ss {
+    color: #7dd3fc;
+    font-weight: 700;
+    border-bottom: 1px dashed rgba(56, 189, 248, 0.65);
+    padding: 0 2px;
+  }
+
+  .pilot-sl {
+    color: #fda4af;
+    font-weight: 700;
+    border-bottom: 1px dashed rgba(251, 113, 133, 0.65);
+    padding: 0 2px;
+  }
+
+  .mecha {
+    color: #cbd5e1;
+    font-size: 0.94em;
+    font-weight: 600;
+  }
+
+  .turn-callout {
+    display: inline-block;
+    font-weight: 700;
+    color: #f8fafc;
+    background: rgba(148, 163, 184, 0.14);
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    padding: 2px 12px;
+    border-radius: 6px;
+    margin-bottom: 14px;
+    font-size: 0.95rem;
+  }
+
+  /* 通信セリフボックス */
+  .dialogue {
+    position: relative;
+    margin: 24px 0;
+    padding: 15px 22px;
+    background: rgba(9, 15, 29, 0.94);
+    border-left: 4px solid var(--accent-cyan);
+    border-radius: 0 10px 10px 0;
+    font-weight: 600;
+    color: #f8fafc;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  }
+
+  .dialogue.sl {
+    border-left-color: var(--accent-rose);
+  }
+
+  .dialogue .speaker {
+    display: block;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    color: var(--accent-cyan);
+    margin-bottom: 6px;
+    font-family: monospace;
+  }
+
+  .dialogue.sl .speaker {
+    color: #fda4af;
+  }
+
+  .dialogue p {
+    margin-bottom: 8px;
+    font-size: 0.99rem;
+  }
+
+  .dialogue p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* 掛け合い用マルチセリフボックス */
+  .dialogue.multi {
+    border-left-color: var(--accent-purple);
+    background: linear-gradient(90deg, rgba(192, 132, 252, 0.1), rgba(9, 15, 29, 0.96));
+  }
+
+  .dialogue.multi .speaker {
+    color: #d8b4fe;
+  }
+
+  /* クライマックス用セリフボックス */
+  .dialogue.dramatic {
+    border-left-color: var(--accent-gold);
+    background: linear-gradient(90deg, rgba(251, 191, 36, 0.15), rgba(9, 15, 29, 0.97));
+  }
+
+  .dialogue.dramatic .speaker {
+    color: var(--accent-gold);
+  }
+
+  .scene-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 46px 0;
+    color: var(--accent-cyan);
+    font-size: 0.82rem;
+    letter-spacing: 0.28em;
+    opacity: 0.78;
+  }
+
+  .scene-divider::before,
+  .scene-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.45), transparent);
+    margin: 0 18px;
+  }
+
+  .victory-call {
+    text-align: center;
+    font-size: 1.35rem;
+    font-weight: 800;
+    color: var(--accent-gold);
+    letter-spacing: 0.15em;
+    margin: 30px 0;
+    text-shadow: 0 0 16px rgba(251, 191, 36, 0.5);
+  }
+
+  /* 勝利バナー */
+  .champion-box {
+    margin-top: 44px;
+    padding: 34px 24px;
+    text-align: center;
+    border-radius: 14px;
+    background: radial-gradient(circle at center, rgba(251, 191, 36, 0.22) 0%, rgba(13, 20, 38, 0.97) 80%);
+    border: 1px solid rgba(251, 191, 36, 0.6);
+    box-shadow: 0 0 34px rgba(251, 191, 36, 0.2);
+  }
+
+  .champion-label {
+    font-size: 0.88rem;
+    letter-spacing: 0.25em;
+    color: var(--accent-gold);
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+
+  .champion-name {
+    font-size: 1.95rem;
+    font-weight: 800;
+    color: #ffffff;
+    text-shadow: 0 0 16px rgba(251, 191, 36, 0.7);
+  }
+
+  .champion-mecha {
+    font-size: 1rem;
+    color: #fde68a;
+    margin-top: 8px;
+  }
+
+  /* 参戦パイロット一覧（所属チーム別） */
+  .roster-section {
+    margin-top: 52px;
+    padding-top: 32px;
+    border-top: 1px solid rgba(148, 163, 184, 0.24);
+  }
+
+  .roster-title {
+    font-size: 0.95rem;
+    color: #f8fafc;
+    letter-spacing: 0.2em;
+    margin-bottom: 24px;
+    text-align: center;
+    font-weight: 700;
+  }
+
+  .team-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+
+  .team-panel {
+    background: rgba(9, 15, 29, 0.75);
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .team-panel.ss {
+    border: 1px solid rgba(56, 189, 248, 0.4);
+    box-shadow: inset 0 0 20px rgba(56, 189, 248, 0.05);
+  }
+
+  .team-panel.sl {
+    border: 1px solid rgba(251, 113, 133, 0.4);
+    box-shadow: inset 0 0 20px rgba(251, 113, 133, 0.05);
+  }
+
+  .team-panel-header {
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    padding-bottom: 12px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .team-panel.ss .team-panel-header {
+    color: #7dd3fc;
+    border-bottom: 1px solid rgba(56, 189, 248, 0.3);
+  }
+
+  .team-panel.sl .team-panel-header {
+    color: #fda4af;
+    border-bottom: 1px solid rgba(251, 113, 133, 0.3);
+  }
+
+  .team-count {
+    font-size: 0.76rem;
+    font-family: monospace;
+    opacity: 0.85;
+  }
+
+  .roster-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .roster-item {
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    padding: 10px 14px;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .roster-item .p-name {
+    color: #f8fafc;
+    font-weight: 700;
+    font-size: 0.94rem;
+  }
+
+  .roster-item .m-name {
+    color: var(--text-muted);
+    font-size: 0.83rem;
+  }
+
+  .roster-item .role-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-family: monospace;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  .team-panel.ss .role-tag {
+    background: rgba(56, 189, 248, 0.18);
+    color: #7dd3fc;
+  }
+
+  .team-panel.sl .role-tag {
+    background: rgba(251, 113, 133, 0.18);
+    color: #fda4af;
+  }
+
+  @media (max-width: 720px) {
+    .container {
+      padding: 32px 20px;
+    }
+    h1 {
+      font-size: 1.4rem;
+    }
+    h2.chapter-title {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+    .team-columns {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="sub-badge">INTER-FACTION BATTLE // COMPLETE CHRONICLE</div>
+    <h1>交流戦）結社vs星屑連合_高コ・能力固定(105/850)</h1>
+    <div class="versus-bar">
+      <span class="team-pill ss">秘密結社（９機）</span>
+      <span class="vs-text">VS</span>
+      <span class="team-pill sl">星屑連合（９機）</span>
+    </div>
+    <div class="meta-info">RULE: 105 / 850 能力固定 &nbsp;|&nbsp; TOTAL TURNS: １１７</div>
+  </header>
+
+  <main>
+    <h2 class="chapter-title">Phase 01: 撹乱幕の開戦と先制の火花 <span class="turn-tag">TURN ０１ — ２３</span></h2>
+
+    <p>高コスト・能力固定（１０５／８５０）の極限ルールのもと、秘密結社と星屑連合が激突する交流戦の幕が上がった。戦場全体に張り巡らされたビーム撹乱幕が、光の奔流を４分の１に封じ込める。重厚な装甲と戦術の駆け引き、そして互いの意地と狂気が交錯する総力戦が、いま火蓋を切る。</p>
+
+    <div class="turn-callout">１ターン目。距離は２２。</div>
+
+    <p>星屑連合の<span class="pilot-sl">ルーク</span>が駆る<span class="mecha">ラーゼフォン</span>が、静かにビーム撹乱幕を展開した。宙域に広がる撹乱の粒子が、両軍のビーム火力を大きく削ぎ落とす。しかし、秘密結社の<span class="pilot-ss">シン・アスカ</span>が搭乗する<span class="mecha">ペイルライダー・デュラハン</span>は怯まない。軽快なフットワークで間合いを測りつつ、機銃を叩き込んで先制の牽制を放った。</p>
+
+    <div class="turn-callout">続く２ターン目。距離０の超至近戦。</div>
+
+    <p>星屑連合の<span class="pilot-sl">真宮寺さくら</span>が操る<span class="mecha">インフィニットジャスティス弐式</span>が踏み込み、★ビーム重斬脚と援護射撃で迫る。だが、秘密結社の<span class="pilot-ss">Marc</span>が駆る<span class="mecha">VF-19改 ファイヤーバルキリー</span>は紙一重で刃をかわし、足止めを受けながらも★TRY AGAINの反撃で真宮寺さくらの機体に深い傷を刻み込んだ。</p>
+
+    <div class="turn-callout">３ターン目。距離２６。</div>
+
+    <p>星屑連合の<span class="pilot-sl">聞仲</span>が駆る<span class="mecha">XAN</span>が分身を展開し、影を何重にも増やしながら★ヤーパンニンポーを放つ。対する秘密結社の<span class="pilot-ss">アラン</span>は、<span class="mecha">デストロイガンダム</span>のPS装甲とガトリングシールドで鉄壁の守りを固めつつ、戦場の空気をかき乱すような言葉を通信に流した。</p>
+
+    <div class="dialogue">
+      <span class="speaker">COMMS // 秘密結社：アラン（デストロイガンダム）</span>
+      「どうぐを かったり うったりして さんそを つくります」
+    </div>
+
+    <div class="turn-callout">４ターン目。距離は一気に８８へと開く。</div>
+
+    <p>秘密結社の<span class="pilot-ss">新米パイロット</span>が<span class="mecha">ハロ</span>で距離を取り、Iフィールドを展開する。索敵の探り合いの中、Marcの感覚が鋭く冴え渡り、ハロの装甲越しに一矢を報いる。さらに戦場では、両軍のサポーターやディフェンサーによる支援の応酬が激しさを増していく。</p>
+
+    <p>秘密結社の<span class="pilot-ss">Oro🍊min</span>は<span class="mecha">Ψハルファスベーゼ</span>で★バーニングファイアを放ちながら、甘い声を戦場に響かせる。</p>
+
+    <div class="dialogue">
+      <span class="speaker">COMMS // 秘密結社：Oro🍊min（Ψハルファスベーゼ）</span>
+      「ねぇねぇご主人様！ 今日もがんばったから、最高においしいお肉を山盛りちょうだいニャン！」
+    </div>
+
+    <p>対する星屑連合の<span class="pilot-sl">天霆號</span>は、<span class="mecha">ジュデッカ(レビ機)</span>で機雷をばら撒きながら、飄々とした通信を飛ばした。</p>
+
+    <div class="dialogue sl">
+      <span class="speaker">COMMS // 星屑連合：天霆號（ジュデッカ(レビ機)）</span>
+      <p>「クリボーが勝手に！」</p>
+      <p>「これね、ミキプルーンの苗木」</p>
+    </div>
+
+    <p>さらに星屑連合の<span class="pilot-sl">トラム</span>は、<span class="mecha">ジェネシックガオガイガー</span>を駆り、★ヘルアンドヘヴンでアランのデストロイガンダムに重撃を浴びせる。一方のアランも「ワタシ いつも そんなことを かんがえては ワクワクゴゴゴゴゴゴゴゴ……」と不気味な高揚感を滲ませながら食い下がるが、ついに２３ターン目、聞仲の★ヤーパンニンポーと足止めの猛攻の前に力尽きた。</p>
+
+    <div class="dialogue multi">
+      <span class="speaker">COMMS // アラン（秘密結社） ＆ 聞仲（星屑連合）</span>
+      <p>アラン：「うーん。 なかなか きびしいね……」</p>
+      <p>聞仲：「理想を語るには、それに見合う力が必要だ。だが、お前にはそれが無い！」</p>
+    </div>
+
+    <p>秘密結社に最初の脱落者が出た瞬間、戦場の熱気はさらに跳ね上がった。</p>
+
+    <div class="scene-divider">PHASE 02 // NT-D &amp; PSYCHO</div>
+
+    <h2 class="chapter-title">Phase 02: 涙の特攻と巨躯の進撃 <span class="turn-tag">TURN ２４ — ７６</span></h2>
+
+    <div class="turn-callout">２４ターン目。距離１０。</div>
+
+    <p>アランの散り際を追うように、星屑連合の<span class="pilot-sl">真宮寺さくら</span>が秘密結社の<span class="pilot-ss">ハチワレ</span>が駆る<span class="mecha">ペルフェクティビリティ・ディバイン</span>へ特攻を仕掛けた。激しい衝突音とともに、ハチワレの機体からNT-Dの赤い光が迸る。放たれた★ビーム・サーベルの一撃がインフィニットジャスティス弐式を捉え、真宮寺さくらは静かに戦場を去った。</p>
+
+    <div class="dialogue multi">
+      <span class="speaker">COMMS // 真宮寺さくら（星屑連合） ＆ ハチワレ（秘密結社）</span>
+      <p>真宮寺さくら：「まいりました・・・」</p>
+      <p>ハチワレ：「泣いちゃった！！！‪」</p>
+    </div>
+
+    <p>涙を浮かべながらも戦果を挙げたハチワレに続き、戦局は次々と激しさを増す。星屑連合の<span class="pilot-sl">ニャローテ</span>は<span class="mecha">マシン・メース・アウゲ</span>でプレート・テクトニクスを繰り出し、果敢に食らいつく。しかし４２ターン目、秘密結社の<span class="pilot-ss">ヴォルド</span>が搭乗する<span class="mecha">サイコ・ガンダムMk-III</span>の★拡散メガ粒子砲が炸裂。ニャローテは悔しさを滲ませながら戦線から離脱した。</p>
+
+    <div class="dialogue sl">
+      <span class="speaker">COMMS // 星屑連合：ニャローテ（マシン・メース・アウゲ）</span>
+      「あちゃ〜……負けちゃったにゃあ…。 」
+    </div>
+
+    <p>さらに４４ターン目、天霆號が機雷を射出しながら★最終地獄ジュデッカで迫るも、Oro🍊minのカウンターがジュデッカ(レビ機)のフィールドを貫く。天霆號は敵の力を認める言葉を遺して散った。</p>
+
+    <div class="dialogue sl">
+      <span class="speaker">COMMS // 星屑連合：天霆號（ジュデッカ(レビ機)）</span>
+      「やるね、彼」
+    </div>
+
+    <p>戦場では、秘密結社の新米パイロットがハロで弾切れとなりながらも「ボンバーマン」「米は力だ！」と叫び続け、星屑連合の<span class="pilot-sl">Halbert</span>は<span class="mecha">デスティニーガンダムSpecII</span>の分身と★レールガンで圧倒的な制圧力を誇示する。<span class="pilot-sl">ミルリーフ</span>の<span class="mecha">オージェ・アルスキュル</span>や<span class="pilot-sl">クロウ・サギ</span>の<span class="mecha">ジ・インサー</span>も粘り強く立ち回り、秘密結社側では<span class="pilot-ss">スパイク</span>が<span class="mecha">ゴールドフレーム天ミナC</span>のミラージュコロイドとスパイクシールドで耐え抜き、<span class="pilot-ss">炎のナイト</span>とオペレーターの<span class="pilot-ss">エア</span>が<span class="mecha">アイアン・ギアー(LS)</span>で冷静に戦況を見極めていた。</p>
+
+    <div class="dialogue">
+      <span class="speaker">COMMS // 秘密結社：炎のナイト ＆ エア（アイアン・ギアー(LS)）</span>
+      <p>炎のナイト：「当たらなければ、怖くない！」</p>
+      <p>エア：「センサー感度良好！回避はお任せください！」</p>
+    </div>
+
+    <p>６４ターン目にはMarcの★TRY AGAINがルークを麻痺させて大打撃を与え、７６ターン目、瀕死のラーゼフォンをハチワレの★ビーム・サーベルが捉えて撃破する。戦いはいよいよ、両軍の主力機同士が真正面から削り合う重厚な総力戦へと突入していった。</p>
+
+    <div class="scene-divider">PHASE 03 // FINAL PUSH</div>
+
+    <h2 class="chapter-title">Phase 03: 絆の別れと、最終決戦 <span class="turn-tag">TURN ８２ — １１３</span></h2>
+
+    <div class="turn-callout">８２ターン目。距離６２。</div>
+
+    <p>星屑連合のミルリーフが炎のナイトのビーム・カノンを浴び、戦場に切ないドラマが刻まれる。</p>
+
+    <div class="dialogue">
+      <span class="speaker">COMMS // 秘密結社：炎のナイト ＆ エア（アイアン・ギアー(LS)）</span>
+      <p>炎のナイト：「ミルリーフ！ どうして…！！」</p>
+      <p>エア：「私情は危険です！戦闘に集中しましょう！」</p>
+      <p>炎のナイト：「さようなら…ミルリーフ。さあ、エア！」</p>
+      <p>エア：「はいっ！ こちらの損傷は軽微、次へ行きましょう！」</p>
+    </div>
+
+    <p>１００ターンを超えた終盤戦は、まさに一進一退の死闘となった。１０２ターン目、Marcがクロウ・サギを撃墜するも自身も力尽き、続く１０３ターン目にはHalbertの★レールガンに捉えられたスパイクが静かに通信を閉じる。</p>
+
+    <div class="dialogue">
+      <span class="speaker">COMMS // 秘密結社：スパイク（ゴールドフレーム天ミナC）</span>
+      「いや、もう、もういんだ。もう、終わったことだ。」
+    </div>
+
+    <p>さらに１０４ターン目、ハチワレの★ビーム・サーベルがトラムのジェネシックガオガイガーを撃破。</p>
+
+    <div class="dialogue multi">
+      <span class="speaker">COMMS // トラム（星屑連合） ＆ ハチワレ（秘密結社）</span>
+      <p>トラム：「私も、前に進まなくちゃ…」</p>
+      <p>ハチワレ：「泣いちゃった！！！‪」</p>
+    </div>
+
+    <p>１０９ターン目にはHalbertが新米パイロットを仕留め、１１１ターン目にはハチワレも聞仲の猛攻の前に倒れる。</p>
+
+    <div class="dialogue">
+      <span class="speaker">COMMS // 秘密結社：ハチワレ（ペルフェクティビリティ・ディバイン）</span>
+      「視界がモノクロになる～...」
+    </div>
+
+    <p>そして１１３ターン目、炎のナイトとエアがHalbertを撃破し、星屑連合に残されたのは聞仲のXANただ一機となった。</p>
+
+    <div class="scene-divider">FINAL PHASE // CONCLUSION</div>
+
+    <h2 class="chapter-title final">Final Phase: 誇りを懸けた一撃 <span class="turn-tag">TURN １１７</span></h2>
+
+    <div class="turn-callout">１１７ターン目。距離１２。</div>
+
+    <p>満身創痍のXANを前に、ヴォルドのサイコ・ガンダムMk-IIIが★拡散メガ粒子砲を放つ。光の奔流が聞仲の機体を捉え、１１７ターンに及ぶ激闘に終止符が打たれた。</p>
+
+    <div class="dialogue dramatic">
+      <span class="speaker">FINAL TRANSMISSION // 聞仲（星屑連合） ＆ ヴォルド（秘密結社）</span>
+      <p>聞仲：「貴様ともっと早く出会っていれば、違う道が見えたかもしれんな……」</p>
+      <p>ヴォルド：「すっごい！ まるで人間並みのうごきじゃないか！」</p>
+    </div>
+
+    <p>星屑連合の猛将が静かに散り、戦場に勝利の報せが響き渡る。</p>
+
+    <div class="victory-call">秘密結社、勝利。</div>
+
+    <p>撹乱幕と支援、特攻と巨躯の砲火が交錯した高コスト・能力固定の交流戦は、秘密結社の執念と連携が星屑連合を打ち破り、幕を下ろしたのだった。</p>
+
+    <div class="champion-box">
+      <div class="champion-label">🏆 INTER-FACTION VICTORY 🏆</div>
+      <div class="champion-name">秘密結社 勝利！</div>
+      <div class="champion-mecha">フィニッシャー：ヴォルド（サイコ・ガンダムMk-III） 他</div>
+    </div>
+  </main>
+
+  <footer class="roster-section">
+    <div class="roster-title">PARTICIPANTS ROSTER（所属チーム別一覧）</div>
+
+    <div class="team-columns">
+      <!-- 秘密結社 -->
+      <div class="team-panel ss">
+        <div class="team-panel-header">
+          <span>【秘密結社】</span>
+          <span class="team-count">9 PILOTS</span>
+        </div>
+        <div class="roster-list">
+          <div class="roster-item">
+            <span class="p-name">ヴォルド <span class="role-tag">SA</span></span>
+            <span class="m-name">サイコ・ガンダムMk-III</span>
+          </div>
+          <div class="roster-item">
+            <span class="p-name">炎のナイト <span class="role-tag">SA</span></span>
+            <span class="m-name">アイアン・ギアー(LS)</span>
+          </div>
+          <div class="roster-item">
+            <span class="p-name">ハチワレ <span class="role-tag">DA</span></span>
+            <span class="m-name">ペルフェクティビリティ・ディバイン</span>
+          </div>
+          <div class="roster-item">
+            <span class="p-name">オロ🎃ミン（Oro🍊min） <span class="role-tag">DA</span></span>
+            <span class="m-name">Ψハルファスベーゼ</span>
+          </div>
+          <div class="roster-item">
+            <span class="p-name">新米パイロット <span class="role-tag">AS</span></span>
+            <span class="m-name">ハロ</span>
+          </div>
+          <div class="roster-item">
+            <span class="p-name">スパイク <span class="role-tag">AS</span></span>
+            <span class="m-name">ゴールドフレーム天ミナC</span>
+          </div>
+          <div class="roster-item">
+            <span class="p-name">アラン <span class="role-tag">SD</span></span>
+            <span class="m-name">デストロイガンダム</span>
+          </div>
+          <div class="roster-item">
+            <span class="p-name">Marc <span class="role-tag">DA</span></span>
+            <span class="m-name">VF-19改 ファイヤーバルキリー</span>
+          </div>
+          <div class="roster-item">
+            <span class="p-name">シン・アスカ <span class="role-tag">SD</span></span>
+            <span class="m-name">ペイルライダー・デュラハン</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 星屑連合 -->
+      <div class="team-panel sl">
+        <div class="team-panel-header">
+          <span>【星屑連合】</span>
+          <span class="team-count">9 PILOTS</span>
+        </div>
+        <div class="roster-list">
+          <div class="roster-item">
+            <span class="p-name">聞仲 <span class="role-tag">SA</span></span>
+            <span class="m-name">XAN</span>
+          </div>
+          <div class="roster-item">
+            <span class="p-name">ルーク <span class="role-tag">SA</span></span>
+            <span class="m-name">ラーゼフォン</span>
+          </div>
+          <div class="roster-item">
+            <span class="p-name">Halbert <span class="role-tag">SA</span></span>
+            <span class="m-name">デスティニーガンダムSpecII</span>
+          </div>
+          <div class="roster-item">
+            <span class="p-name">トラム <span class="role-tag">SA</span></span>
+            <span class="m-name">ジェネシックガオガイガー</span>
+          </div>
+          <div class="roster-item">
+            <span class="p-name">天霆號 <span class="role-tag">AD</span></span>
+            <span class="m-name">ジュデッカ(レビ機)</span>
+          </div>
+          <div class="roster-item">
+            <span class="p-name">ニャローテ <span class="role-tag">SD</span></span>
+            <span class="m-name">マシン・メース・アウゲ</span>
+          </div>
+          <div class="roster-item">
+            <span class="p-name">ミルリーフ <span class="role-tag">AS</span></span>
+            <span class="m-name">オージェ・アルスキュル</span>
+          </div>
+          <div class="roster-item">
+            <span class="p-name">真宮寺さくら <span class="role-tag">SD</span></span>
+            <span class="m-name">インフィニットジャスティス弐式</span>
+          </div>
+          <div class="roster-item">
+            <span class="p-name">クロウ・サギ <span class="role-tag">DS</span></span>
+            <span class="m-name">ジ・インサー</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+</body>
+</html>
