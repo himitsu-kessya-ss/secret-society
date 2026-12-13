@@ -207,6 +207,11 @@ const battleEvents = [
                 roundName: "戦闘ログ (101〜200ターン)",
                 url: "./交流戦)結社vs星屑連合_高コ・能力固定(105,850)/101-200.html",
                 description: "戦闘詳細"
+            },
+            {
+                roundName: "短編ストーリー",
+                url: "./交流戦)結社vs星屑連合_高コ・能力固定(105,850)/novel.html",
+                description: "Created by Gemini"
             }
         ]
     }
