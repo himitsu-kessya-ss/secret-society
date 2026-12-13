@@ -186,26 +186,26 @@ const battleEvents = [
         ]
     },
     {
-        eventName: "交流戦)結社vs星屑連合_高コ・能力固定(105/850)",
+        eventName: "交流戦)結社vs星屑連合_高コ・能力固定(105,850)",
         battles: [
             {
                 roundName: "大会概要",
-                url: "./交流戦)結社vs星屑連合_高コ・能力固定(105/850)/summary.html",
+                url: "./交流戦)結社vs星屑連合_高コ・能力固定(105,850)/summary.html",
                 description: "レギュなど大会概要"
             },
             {
                 roundName: "大会結果まとめ",
-                url: "./交流戦)結社vs星屑連合_高コ・能力固定(105/850)/result.html",
+                url: "./交流戦)結社vs星屑連合_高コ・能力固定(105,850)/result.html",
                 description: "勝敗やスコアなどの結果データ"
             },
             {
                 roundName: "戦闘ログ (1〜100ターン)",
-                url: "./交流戦)結社vs星屑連合_高コ・能力固定(105/850)/1-100.html",
+                url: "./交流戦)結社vs星屑連合_高コ・能力固定(105,850)/1-100.html",
                 description: "戦闘詳細"
             },
             {
                 roundName: "戦闘ログ (101〜200ターン)",
-                url: "./交流戦)結社vs星屑連合_高コ・能力固定(105/850)/101-200.html",
+                url: "./交流戦)結社vs星屑連合_高コ・能力固定(105,850)/101-200.html",
                 description: "戦闘詳細"
             }
         ]
