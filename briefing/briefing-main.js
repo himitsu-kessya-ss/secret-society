@@ -21,11 +21,75 @@ const DEFAULT_REGULATION_TEMPLATE = `・レギュ
 window.onload = async function() {
     localStorage.removeItem('secret_society_briefing_state_v3');
     bindAuthEnterKeyListeners();
+    bindMechaModalDefaultSelection();
     showMainPage();
 
     await loadMechaCsv();
     await loadEventsFromServer(false); 
 };
+
+// 機体選択モーダルを開いた際、すでに登録済みの機体名をデフォルトで検索欄にセットする
+function bindMechaModalDefaultSelection() {
+    const origOpenMecha = window.openMechaSearchModal;
+    if (typeof origOpenMecha === 'function' && !origOpenMecha._defaultWrapped) {
+        const wrappedOpenMecha = function(rowIndex) {
+            const ev = events.find(e => e.id === currentEventId);
+            const currentMecha = (ev && ev.tactics && ev.tactics[rowIndex]) ? (ev.tactics[rowIndex].mecha || '') : '';
+
+            origOpenMecha.apply(this, arguments);
+
+            setTimeout(() => {
+                if (!currentMecha) return;
+                const modalEl = document.getElementById('modal-mecha-search');
+                const inputEl =
+                    document.getElementById('mecha-search-input') ||
+                    document.getElementById('input-mecha-search') ||
+                    (modalEl ? modalEl.querySelector('input[type="text"], input[type="search"]') : null);
+
+                if (inputEl) {
+                    inputEl.value = currentMecha;
+                    inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+                    inputEl.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            }, 30);
+        };
+        wrappedOpenMecha._defaultWrapped = true;
+        window.openMechaSearchModal = wrappedOpenMecha;
+    }
+}
+
+// 参加メンバーの階級・出場状態を作戦シート全行へまとめて反映・再計算する
+function applyMembersToTactics(options = {}) {
+    const ev = events.find(e => e.id === currentEventId);
+    if (!ev) return;
+
+    if (currentTab === 'member') {
+        collectMembersFromDOM(ev);
+    }
+
+    const syncActualCost = options.syncActualCost === true;
+    let updatedRows = 0;
+
+    ev.tactics.forEach((row, idx) => {
+        collectRowDataFromDOM(idx, ev);
+        const playerRank = ev.members[row.player] ? ev.members[row.player].rank : null;
+        const addCost = playerRank ? (RANK_MASTER[playerRank] || 0) : 0;
+        const mechaData = MECHA_DB[row.mecha] || { hp: 0, cost: 0 };
+        const calcCost = (row.mecha ? mechaData.cost : 0) + addCost;
+
+        if (syncActualCost && row.mecha) {
+            row.actualCost = calcCost;
+        }
+        updatedRows++;
+    });
+
+    renderTacticsTable(ev);
+    calculateStats();
+
+    if (options.showAlert !== false) {
+        alert(`参加メンバー情報を ${updatedRows} 行の作戦シートに反映しました！`);
+    }
+}
 
 // パスワード入力欄でEnterキー押下時に入室・認証を実行
 function bindAuthEnterKeyListeners() {
@@ -291,7 +355,6 @@ function sliceMemberSectionLines(rawText) {
     for (let i = 0; i < rawLines.length; i++) {
         if (rawLines[i].includes('【所属者】')) {
             startIdx = i + 1;
-            // 直後のテーブルヘッダー行（名前	機体	ハンドル名...）があれば飛ばす
             if (
                 startIdx < rawLines.length &&
                 rawLines[startIdx].includes('名前') &&
@@ -305,7 +368,6 @@ function sliceMemberSectionLines(rawText) {
 
     const sliced = [];
     for (let i = startIdx; i < rawLines.length; i++) {
-        // 【2026/12/01 09:28】のような日時ログが始まったらそれ以降は除外（マスキング）
         if (/^【\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}/.test(rawLines[i])) {
             break;
         }
@@ -341,7 +403,6 @@ function importMembersFromPaste() {
         const parsedMembers = [];
         const seenNames = new Set();
 
-        // 1人分のデータには必ず「貢献ポイント...」行があり、その1つ前の行がキャラクター名になる
         for (let i = 1; i < lines.length; i++) {
             if (lines[i].startsWith('貢献ポイント')) {
                 const candidateName = lines[i - 1].trim();
@@ -838,6 +899,7 @@ function loadEventSheet(ev) {
     document.getElementById('sheet-event-title').innerText = ev.title;
     document.getElementById('sheet-event-desc').innerText = `イベントID: ${ev.id} | 全件同期モード`;
 
+    bindMechaModalDefaultSelection();
     renderRegulationArea(ev);
     renderMemberTable(ev);
     renderTacticsTable(ev);
