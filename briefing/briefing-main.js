@@ -194,7 +194,7 @@ function collectMembersFromDOM(ev) {
     ev.members = newMembersObj;
 }
 
-// 【追加】画面上のメンバーを全削除する（保存ボタンを押すまではサーバーに反映されない）
+// 画面上のメンバーを全削除する（保存ボタンを押すまではサーバーに反映されない）
 function clearAllMembers() {
     const ev = events.find(e => e.id === currentEventId);
     if (!ev) return;
@@ -225,88 +225,177 @@ function toggleMemberImportArea() {
     }
 }
 
-// 勢力所属メンバー一覧コピペテキストから「プレイヤー名・熟練度・階級」を抽出して一括取込
+// 勢力詳細ページや勢力所属メンバー一覧コピペテキストから「プレイヤー名・階級・熟練度」を抽出して一括取込
 function importMembersFromPaste() {
-    const ev = events.find(e => e.id === currentEventId);
-    if (!ev) return;
+    try {
+        const ev = events.find(e => e.id === currentEventId);
+        if (!ev) return;
 
-    const textarea = document.getElementById('member-import-textarea');
-    const rawText = textarea ? textarea.value : '';
-    if (!rawText.trim()) {
-        alert('貼り付け欄が空です。勢力所属メンバー一覧のテキストを貼り付けてください。');
-        return;
-    }
+        const textarea = document.getElementById('member-import-textarea');
+        const rawText = textarea ? textarea.value : '';
+        if (!rawText.trim()) {
+            alert('貼り付け欄が空です。勢力詳細ページまたは勢力所属メンバー一覧のテキストを貼り付けてください。');
+            return;
+        }
 
-    collectMembersFromDOM(ev);
+        collectMembersFromDOM(ev);
 
-    const rankKeys = Object.keys(RANK_MASTER);
-    const sortedRanks = [...rankKeys].sort((a, b) => b.length - a.length);
-    const rankPattern = sortedRanks.map(r => r.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
-    const rankExpRegex = new RegExp(`(${rankPattern})\\s+(\\d+)`);
+        const rankMasterObj = (typeof RANK_MASTER === 'object' && RANK_MASTER !== null) ? RANK_MASTER : {};
+        const rankKeys = Object.keys(rankMasterObj);
+        const sortedRanks = [...rankKeys].sort((a, b) => b.length - a.length);
+        const rankPattern = sortedRanks.map(r => r.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+        const rankExpRegex = rankPattern ? new RegExp(`(${rankPattern})[\\s\\t]+(\\d+)`) : null;
+        // 「階級名 + タブ/空白 + 熟練度(数値) + タブ/空白 + ○○戦」の並びを直接抽出
+        const fallbackRankExpRegex = /([^\s\t]+?)[\s\t]+(\d+)[\s\t]+\d+戦/;
 
-    const lines = rawText.split(/\r?\n/).map(line => line.trim()).filter(line => line !== '');
-    const parsedMembers = [];
+        const lines = rawText.split(/\r?\n/).map(line => line.trim()).filter(line => line !== '');
+        const parsedMembers = [];
+        let expectedNo = 1;
 
-    for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i];
 
-        if (/^【.+】$/.test(line) && i + 1 < lines.length) {
-            const candidateName = lines[i + 1].trim();
-            if (candidateName && !candidateName.startsWith('貢献ポイント') && !/^\d+$/.test(candidateName)) {
-                let foundRank = '一等兵';
-                let foundExp = 100;
-
-                for (let j = i + 2; j <= Math.min(i + 8, lines.length - 1); j++) {
-                    if (/^【.+】$/.test(lines[j])) break;
-
-                    const match = lines[j].match(rankExpRegex);
-                    if (match) {
-                        foundRank = match[1];
-                        foundExp = Number(match[2]);
-                        break;
-                    }
+            // メンバーブロックの開始：連番（1, 2, 3...）の次行に「画像」があり、その後に「【称号】」がある行を探す
+            if (
+                line === String(expectedNo) &&
+                i + 2 < lines.length &&
+                lines[i + 1] === '画像'
+            ) {
+                let cursor = i + 2;
+                // 「【...】」の称号行をスキップ
+                while (cursor < lines.length && /^【.+】$/.test(lines[cursor])) {
+                    cursor++;
                 }
 
-                parsedMembers.push({
-                    name: candidateName,
-                    rank: foundRank,
-                    exp: foundExp
-                });
+                if (cursor < lines.length) {
+                    const candidateName = lines[cursor].trim();
+                    let foundRank = null;
+                    let foundExp = null;
+
+                    // 次のメンバー番号（expectedNo + 1）またはログ行（【YYYY/MM/DD...】）の手前まで探索
+                    for (let j = cursor + 1; j < lines.length; j++) {
+                        if (lines[j] === String(expectedNo + 1)) break;
+                        if (/^【\d{4}\/\d{2}\/\d{2}/.test(lines[j])) break;
+                        if (j > cursor + 1 && lines[j] === '画像') break;
+
+                        if (rankExpRegex) {
+                            const match = lines[j].match(rankExpRegex);
+                            if (match) {
+                                foundRank = match[1];
+                                foundExp = Number(match[2]);
+                                break;
+                            }
+                        }
+
+                        const fbMatch = lines[j].match(fallbackRankExpRegex);
+                        if (fbMatch) {
+                            foundRank = fbMatch[1];
+                            foundExp = Number(fbMatch[2]);
+                            break;
+                        }
+                    }
+
+                    if (candidateName && foundRank !== null && foundExp !== null) {
+                        if (!(foundRank in rankMasterObj)) {
+                            rankMasterObj[foundRank] = 0;
+                        }
+                        parsedMembers.push({
+                            name: candidateName,
+                            rank: foundRank,
+                            exp: foundExp
+                        });
+                        expectedNo++;
+                        i = cursor;
+                    }
+                }
             }
         }
-    }
 
-    if (parsedMembers.length === 0) {
-        alert('メンバー情報を読み取れませんでした。\n「【称号】」と「階級・熟練度」が含まれるように勢力所属メンバー一覧をコピーして貼り付けてください。');
-        return;
-    }
+        // 連番形式にヒットしなかった場合の汎用フォールバック（メンバー一覧のみ貼り付けた場合など）
+        if (parsedMembers.length === 0) {
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i];
+                if (/^【.+】$/.test(line) && !/^【\d{4}\/\d{2}\/\d{2}/.test(line) && i + 1 < lines.length) {
+                    const candidateName = lines[i + 1].trim();
+                    if (
+                        candidateName &&
+                        !/^【.+】$/.test(candidateName) &&
+                        !candidateName.startsWith('貢献ポイント') &&
+                        !/^\d+$/.test(candidateName)
+                    ) {
+                        let foundRank = null;
+                        let foundExp = null;
 
-    let addedCount = 0;
-    let updatedCount = 0;
+                        for (let j = i + 2; j <= Math.min(i + 10, lines.length - 1); j++) {
+                            if (/^【.+】$/.test(lines[j])) break;
 
-    parsedMembers.forEach(m => {
-        if (ev.members[m.name]) {
-            ev.members[m.name].exp = m.exp;
-            ev.members[m.name].rank = m.rank;
-            updatedCount++;
-        } else {
-            ev.members[m.name] = {
-                active: false,
-                exp: m.exp,
-                rank: m.rank
-            };
-            addedCount++;
+                            if (rankExpRegex) {
+                                const match = lines[j].match(rankExpRegex);
+                                if (match) {
+                                    foundRank = match[1];
+                                    foundExp = Number(match[2]);
+                                    break;
+                                }
+                            }
+
+                            const fbMatch = lines[j].match(fallbackRankExpRegex);
+                            if (fbMatch) {
+                                foundRank = fbMatch[1];
+                                foundExp = Number(fbMatch[2]);
+                                break;
+                            }
+                        }
+
+                        if (foundRank !== null && foundExp !== null) {
+                            if (!(foundRank in rankMasterObj)) {
+                                rankMasterObj[foundRank] = 0;
+                            }
+                            parsedMembers.push({
+                                name: candidateName,
+                                rank: foundRank,
+                                exp: foundExp
+                            });
+                        }
+                    }
+                }
+            }
         }
-    });
 
-    renderMemberTable(ev);
-    renderTacticsTable(ev);
+        if (parsedMembers.length === 0) {
+            alert('メンバー情報を読み取れませんでした。\n「【所属者】」やメンバー一覧（No.・【称号】・プレイヤー名・階級・熟練度）が含まれているか確認してください。');
+            return;
+        }
 
-    if (textarea) textarea.value = '';
-    const box = document.getElementById('member-import-box');
-    if (box) box.classList.add('hidden');
+        let addedCount = 0;
+        let updatedCount = 0;
 
-    alert(`勢力メンバー ${parsedMembers.length} 名を取り込みました！（新規: ${addedCount} 名 / 更新: ${updatedCount} 名）\n出場するメンバーにチェックを入れて「💾 メンバー情報をサーバーに保存」を押してください。`);
+        parsedMembers.forEach(m => {
+            if (ev.members[m.name]) {
+                ev.members[m.name].exp = m.exp;
+                ev.members[m.name].rank = m.rank;
+                updatedCount++;
+            } else {
+                ev.members[m.name] = {
+                    active: false,
+                    exp: m.exp,
+                    rank: m.rank
+                };
+                addedCount++;
+            }
+        });
+
+        renderMemberTable(ev);
+        renderTacticsTable(ev);
+
+        if (textarea) textarea.value = '';
+        const box = document.getElementById('member-import-box');
+        if (box) box.classList.add('hidden');
+
+        alert(`勢力メンバー ${parsedMembers.length} 名を取り込みました！（新規: ${addedCount} 名 / 更新: ${updatedCount} 名）\n出場するメンバーにチェックを入れて「💾 メンバー情報をサーバーに保存」を押してください。`);
+    } catch (err) {
+        console.error('一括取り込みエラー:', err);
+        alert('一括取り込み中にエラーが発生しました:\n' + (err && err.message ? err.message : String(err)));
+    }
 }
 
 // 出場チェック全選択／全解除
