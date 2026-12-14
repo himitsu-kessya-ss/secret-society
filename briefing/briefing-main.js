@@ -40,22 +40,51 @@ function bindMechaModalDefaultSelection() {
 
             setTimeout(() => {
                 if (!currentMecha) return;
-                const modalEl = document.getElementById('modal-mecha-search');
-                const inputEl =
-                    document.getElementById('mecha-search-input') ||
-                    document.getElementById('input-mecha-search') ||
-                    (modalEl ? modalEl.querySelector('input[type="text"], input[type="search"]') : null);
-
+                const inputEl = document.getElementById('input-mecha-query');
                 if (inputEl) {
                     inputEl.value = currentMecha;
-                    inputEl.dispatchEvent(new Event('input', { bubbles: true }));
-                    inputEl.dispatchEvent(new Event('change', { bubbles: true }));
+                    if (typeof filterMechaList === 'function') {
+                        filterMechaList();
+                    } else {
+                        inputEl.dispatchEvent(new Event('input', { bubbles: true }));
+                    }
                 }
             }, 30);
         };
         wrappedOpenMecha._defaultWrapped = true;
         window.openMechaSearchModal = wrappedOpenMecha;
     }
+}
+
+// 【再計算ボタン用】全行のDOM入力値とメンバー階級を取り込んで表示・集計を一括再計算する
+function recalculateTacticsSheet() {
+    const ev = events.find(e => e.id === currentEventId);
+    if (!ev) return;
+
+    const rows = document.querySelectorAll('#tbody-tactics tr');
+    rows.forEach((tr, idx) => {
+        collectRowDataFromDOM(idx, ev);
+    });
+
+    // 再描画すると row.sync がリセットされるため、現在の「更新対象」チェック状態を保持して復元する
+    const syncStates = ev.tactics.map(r => !!r.sync);
+    renderTacticsTable(ev);
+
+    const updatedRows = document.querySelectorAll('#tbody-tactics tr');
+    updatedRows.forEach((tr, idx) => {
+        const cb = tr.querySelector('.row-sync-checkbox');
+        if (cb && syncStates[idx]) {
+            cb.checked = true;
+            ev.tactics[idx].sync = true;
+        }
+    });
+
+    const toggleAllHeader = document.getElementById('toggle-all-sync');
+    if (toggleAllHeader) {
+        toggleAllHeader.checked = syncStates.length > 0 && syncStates.every(Boolean);
+    }
+
+    calculateStats();
 }
 
 // 参加メンバーの階級・出場状態を作戦シート全行へまとめて反映・再計算する
