@@ -20,11 +20,37 @@ const DEFAULT_REGULATION_TEMPLATE = `・レギュ
 
 window.onload = async function() {
     localStorage.removeItem('secret_society_briefing_state_v3');
+    bindAuthEnterKeyListeners();
     showMainPage();
 
     await loadMechaCsv();
     await loadEventsFromServer(false); 
 };
+
+// パスワード入力欄でEnterキー押下時に入室・認証を実行
+function bindAuthEnterKeyListeners() {
+    const authPwInput = document.getElementById('input-auth-pw');
+    if (authPwInput && !authPwInput.dataset.enterBound) {
+        authPwInput.dataset.enterBound = '1';
+        authPwInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.isComposing) {
+                e.preventDefault();
+                submitAuthEvent();
+            }
+        });
+    }
+
+    const bulkAuthPwInput = document.getElementById('input-bulk-auth-pw');
+    if (bulkAuthPwInput && !bulkAuthPwInput.dataset.enterBound) {
+        bulkAuthPwInput.dataset.enterBound = '1';
+        bulkAuthPwInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.isComposing) {
+                e.preventDefault();
+                submitBulkAuth();
+            }
+        });
+    }
+}
 
 // 【レギュレーション表示描画】
 function renderRegulationArea(ev) {
@@ -230,7 +256,7 @@ function isInvalidPlayerName(str) {
     if (!str) return true;
     const t = str.trim();
     if (!t) return true;
-    if (/^【.+】$/.test(t) || /^【\d{4}\/\d{2}\/\d{2}/.test(t)) return true;
+    if (t.startsWith('【') || t.endsWith('】')) return true;
     if (t.includes('ハンドル名') || t.includes('熟練度') || t.includes('戦歴') || t.includes('削除まで')) return true;
     if (['画像', '名前', '機体', 'ランク', '勝率'].includes(t)) return true;
     if (t.startsWith('貢献ポイント') || t.startsWith('あと')) return true;
@@ -257,6 +283,38 @@ function extractRankAndExpFromLine(line, rankExpRegex, fallbackRankExpRegex) {
     return null;
 }
 
+// 全文から【所属者】ヘッダー以降〜日時ログ【YYYY/MM/DD...】直前までを切り出す
+function sliceMemberSectionLines(rawText) {
+    const rawLines = rawText.split(/\r?\n/).map(line => line.trim()).filter(line => line !== '');
+    let startIdx = 0;
+
+    for (let i = 0; i < rawLines.length; i++) {
+        if (rawLines[i].includes('【所属者】')) {
+            startIdx = i + 1;
+            // 直後のテーブルヘッダー行（名前	機体	ハンドル名...）があれば飛ばす
+            if (
+                startIdx < rawLines.length &&
+                rawLines[startIdx].includes('名前') &&
+                rawLines[startIdx].includes('熟練度')
+            ) {
+                startIdx++;
+            }
+            break;
+        }
+    }
+
+    const sliced = [];
+    for (let i = startIdx; i < rawLines.length; i++) {
+        // 【2026/12/01 09:28】のような日時ログが始まったらそれ以降は除外（マスキング）
+        if (/^【\d{4}[\/\-]\d{1,2}[\/\-]\d{1,2}/.test(rawLines[i])) {
+            break;
+        }
+        sliced.push(rawLines[i]);
+    }
+
+    return sliced;
+}
+
 // 勢力詳細ページや勢力所属メンバー一覧コピペテキストから「プレイヤー名・階級・熟練度」を抽出して一括取込
 function importMembersFromPaste() {
     try {
@@ -279,52 +337,41 @@ function importMembersFromPaste() {
         const rankExpRegex = rankPattern ? new RegExp(`(?:^|[\\s\\t])(${rankPattern})[\\s\\t]+(\\d+)(?:[\\s\\t]|$)`) : null;
         const fallbackRankExpRegex = /(?:^|[\s\t])([^\s\t]+?)[\s\t]+(\d+)[\s\t]+\d+戦/;
 
-        const lines = rawText.split(/\r?\n/).map(line => line.trim()).filter(line => line !== '');
+        const lines = sliceMemberSectionLines(rawText);
         const parsedMembers = [];
         const seenNames = new Set();
 
-        for (let i = 0; i < lines.length; i++) {
-            const line = lines[i];
-
-            // 称号行（【...】）を起点にする（日付ログ【2026/...】は除外）
-            if (/^【.+】$/.test(line) && !/^【\d{4}\/\d{2}\/\d{2}/.test(line)) {
-                let cursor = i + 1;
-                while (cursor < lines.length && /^【.+】$/.test(lines[cursor])) {
-                    cursor++;
+        // 1人分のデータには必ず「貢献ポイント...」行があり、その1つ前の行がキャラクター名になる
+        for (let i = 1; i < lines.length; i++) {
+            if (lines[i].startsWith('貢献ポイント')) {
+                const candidateName = lines[i - 1].trim();
+                if (isInvalidPlayerName(candidateName)) {
+                    continue;
                 }
 
-                if (cursor < lines.length) {
-                    const candidateName = lines[cursor].trim();
-                    if (isInvalidPlayerName(candidateName)) {
-                        continue;
-                    }
+                let found = null;
+                for (let j = i + 1; j <= Math.min(i + 6, lines.length - 1); j++) {
+                    if (lines[j].startsWith('貢献ポイント')) break;
+                    found = extractRankAndExpFromLine(lines[j], rankExpRegex, fallbackRankExpRegex);
+                    if (found) break;
+                }
 
-                    let found = null;
-                    for (let j = cursor + 1; j <= Math.min(cursor + 8, lines.length - 1); j++) {
-                        if (/^【.+】$/.test(lines[j])) break;
-                        if (lines[j] === '画像') break;
-
-                        found = extractRankAndExpFromLine(lines[j], rankExpRegex, fallbackRankExpRegex);
-                        if (found) break;
+                if (found && !seenNames.has(candidateName)) {
+                    seenNames.add(candidateName);
+                    if (!(found.rank in rankMasterObj)) {
+                        rankMasterObj[found.rank] = 0;
                     }
-
-                    if (found && !seenNames.has(candidateName)) {
-                        seenNames.add(candidateName);
-                        if (!(found.rank in rankMasterObj)) {
-                            rankMasterObj[found.rank] = 0;
-                        }
-                        parsedMembers.push({
-                            name: candidateName,
-                            rank: found.rank,
-                            exp: found.exp
-                        });
-                    }
+                    parsedMembers.push({
+                        name: candidateName,
+                        rank: found.rank,
+                        exp: found.exp
+                    });
                 }
             }
         }
 
         if (parsedMembers.length === 0) {
-            alert('メンバー情報を読み取れませんでした。\n「【称号】」と「プレイヤー名・階級・熟練度」が含まれているか確認してください。');
+            alert('メンバー情報を読み取れませんでした。\n「【所属者】」〜メンバー一覧（キャラクター名・貢献ポイント・階級・熟練度）が含まれているか確認してください。');
             return;
         }
 
@@ -515,6 +562,7 @@ function closeModal() {
 }
 
 function openBulkAuthModal() {
+    bindAuthEnterKeyListeners();
     const pwInput = document.getElementById('input-bulk-auth-pw');
     if (pwInput) {
         pwInput.value = '';
@@ -662,12 +710,15 @@ async function submitCreateEvent() {
 }
 
 function openAuthModal(evId) {
+    bindAuthEnterKeyListeners();
     currentEventId = evId;
     const ev = events.find(e => e.id === evId);
     document.getElementById('auth-event-title').innerText = ev.title;
-    document.getElementById('input-auth-pw').value = '';
+    const pwInput = document.getElementById('input-auth-pw');
+    pwInput.value = '';
     document.getElementById('modal-overlay').classList.remove('hidden');
     document.getElementById('modal-auth').classList.remove('hidden');
+    setTimeout(() => pwInput.focus(), 50);
 }
 
 function submitAuthEvent() {
