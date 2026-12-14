@@ -54,7 +54,6 @@
                         機体登録: <span id="stat-count" style="color:var(--accent); font-weight:bold;">0</span> / 全 <span id="stat-total-rows" style="color:var(--text-muted); font-weight:bold;">0</span>
                         <span style="margin-left: 15px; color: var(--text-muted);">| 団体戦術: <span id="stat-tactics-breakdown" style="color: #fff; font-weight: 500;">-</span></span>
                     </div>
-                    <div><button class="btn" onclick="saveSelectedTacticsToServer()" style="background-color: rgba(0, 240, 255, 0.15);">💾 チェックした行をサーバーに反映</button></div>
                 </div>
 
                 <div class="status-grid">
@@ -92,14 +91,23 @@
             </div>
 
             <div class="table-responsive card">
+                <!-- 登録・更新対象列の直上アクションバー -->
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px;">
+                    <button type="button" class="btn" onclick="saveSelectedTacticsToServer()" style="background-color: rgba(0, 240, 255, 0.15);">💾 チェックした行をサーバーに反映</button>
+                    <button type="button" class="btn btn-secondary" onclick="recalculateTacticsSheet()">🔄 再計算</button>
+                </div>
+
                 <table>
                     <thead>
                         <tr>
                             <th>登録</th>
                             <th>
-                                <div style="display:flex; flex-direction:column; align-items:center; gap:2px;">
+                                <div style="display:flex; flex-direction:column; align-items:center; gap:3px;">
                                     <span>更新対象</span>
-                                    <input type="checkbox" id="toggle-all-sync" onchange="toggleAllSyncCheckboxes(this)" title="全選択/全解除" style="cursor:pointer;">
+                                    <label for="toggle-all-sync" style="display:inline-flex; align-items:center; gap:4px; font-size:0.72rem; color:var(--accent); cursor:pointer; white-space:nowrap;">
+                                        <input type="checkbox" id="toggle-all-sync" onchange="toggleAllSyncCheckboxes(this)" title="更新対象の全ON/OFF" style="cursor:pointer; margin:0;">
+                                        <span>全ON/OFF</span>
+                                    </label>
                                 </div>
                             </th>
                             <th>No.</th>
