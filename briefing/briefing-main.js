@@ -225,6 +225,23 @@ function toggleMemberImportArea() {
     }
 }
 
+// キャラクター名として無効なヘッダー・ログ・記号行かどうかを判定
+function isInvalidPlayerName(str) {
+    if (!str) return true;
+    const t = str.trim();
+    if (!t) return true;
+    // 「【...】」だけの行や日付ログ行
+    if (/^【.+】$/.test(t) || /^【\d{4}\/\d{2}\/\d{2}/.test(t)) return true;
+    // テーブルヘッダー行（名前	機体	ハンドル名	ランク	熟練度	戦歴	勝率	削除まで）
+    if (t.includes('ハンドル名') && t.includes('熟練度') && t.includes('戦歴')) return true;
+    if (['画像', '名前', '機体', 'ハンドル名', 'ランク', '熟練度', '戦歴', '勝率', '削除まで'].includes(t)) return true;
+    // 「貢献ポイント今月:...」や「あと99日...」などの行
+    if (t.startsWith('貢献ポイント') || t.startsWith('あと')) return true;
+    // 純粋な数字や勝率（96%）のみ
+    if (/^\d+%?$/.test(t)) return true;
+    return false;
+}
+
 // 勢力詳細ページや勢力所属メンバー一覧コピペテキストから「プレイヤー名・階級・熟練度」を抽出して一括取込
 function importMembersFromPaste() {
     try {
@@ -250,33 +267,34 @@ function importMembersFromPaste() {
 
         const lines = rawText.split(/\r?\n/).map(line => line.trim()).filter(line => line !== '');
         const parsedMembers = [];
-        let expectedNo = 1;
+        const seenNames = new Set();
 
         for (let i = 0; i < lines.length; i++) {
             const line = lines[i];
 
-            // メンバーブロックの開始：連番（1, 2, 3...）の次行に「画像」があり、その後に「【称号】」がある行を探す
-            if (
-                line === String(expectedNo) &&
-                i + 2 < lines.length &&
-                lines[i + 1] === '画像'
-            ) {
-                let cursor = i + 2;
-                // 「【...】」の称号行をスキップ
+            // 「【称号】」の直後にキャラクター名が来るパターンを探す
+            // （日付ログ【2026/12/01...】は除外）
+            if (/^【.+】$/.test(line) && !/^【\d{4}\/\d{2}\/\d{2}/.test(line)) {
+                // 連続する「【称号】【称号】」をまとめてスキップ
+                let cursor = i + 1;
                 while (cursor < lines.length && /^【.+】$/.test(lines[cursor])) {
                     cursor++;
                 }
 
                 if (cursor < lines.length) {
                     const candidateName = lines[cursor].trim();
+                    if (isInvalidPlayerName(candidateName)) {
+                        continue;
+                    }
+
                     let foundRank = null;
                     let foundExp = null;
 
-                    // 次のメンバー番号（expectedNo + 1）またはログ行（【YYYY/MM/DD...】）の手前まで探索
-                    for (let j = cursor + 1; j < lines.length; j++) {
-                        if (lines[j] === String(expectedNo + 1)) break;
-                        if (/^【\d{4}\/\d{2}\/\d{2}/.test(lines[j])) break;
-                        if (j > cursor + 1 && lines[j] === '画像') break;
+                    // キャラクター名の行から最大10行以内で「階級 + 熟練度」を探す
+                    for (let j = cursor + 1; j <= Math.min(cursor + 10, lines.length - 1); j++) {
+                        // 次のメンバーの称号行やログ行に入ったら探索打ち切り
+                        if (/^【.+】$/.test(lines[j])) break;
+                        if (lines[j] === '画像') break;
 
                         if (rankExpRegex) {
                             const match = lines[j].match(rankExpRegex);
@@ -288,14 +306,15 @@ function importMembersFromPaste() {
                         }
 
                         const fbMatch = lines[j].match(fallbackRankExpRegex);
-                        if (fbMatch) {
+                        if (fbMatch && !isInvalidPlayerName(fbMatch[1])) {
                             foundRank = fbMatch[1];
                             foundExp = Number(fbMatch[2]);
                             break;
                         }
                     }
 
-                    if (candidateName && foundRank !== null && foundExp !== null) {
+                    if (foundRank !== null && foundExp !== null && !seenNames.has(candidateName)) {
+                        seenNames.add(candidateName);
                         if (!(foundRank in rankMasterObj)) {
                             rankMasterObj[foundRank] = 0;
                         }
@@ -304,65 +323,13 @@ function importMembersFromPaste() {
                             rank: foundRank,
                             exp: foundExp
                         });
-                        expectedNo++;
-                        i = cursor;
-                    }
-                }
-            }
-        }
-
-        // 連番形式にヒットしなかった場合の汎用フォールバック（メンバー一覧のみ貼り付けた場合など）
-        if (parsedMembers.length === 0) {
-            for (let i = 0; i < lines.length; i++) {
-                const line = lines[i];
-                if (/^【.+】$/.test(line) && !/^【\d{4}\/\d{2}\/\d{2}/.test(line) && i + 1 < lines.length) {
-                    const candidateName = lines[i + 1].trim();
-                    if (
-                        candidateName &&
-                        !/^【.+】$/.test(candidateName) &&
-                        !candidateName.startsWith('貢献ポイント') &&
-                        !/^\d+$/.test(candidateName)
-                    ) {
-                        let foundRank = null;
-                        let foundExp = null;
-
-                        for (let j = i + 2; j <= Math.min(i + 10, lines.length - 1); j++) {
-                            if (/^【.+】$/.test(lines[j])) break;
-
-                            if (rankExpRegex) {
-                                const match = lines[j].match(rankExpRegex);
-                                if (match) {
-                                    foundRank = match[1];
-                                    foundExp = Number(match[2]);
-                                    break;
-                                }
-                            }
-
-                            const fbMatch = lines[j].match(fallbackRankExpRegex);
-                            if (fbMatch) {
-                                foundRank = fbMatch[1];
-                                foundExp = Number(fbMatch[2]);
-                                break;
-                            }
-                        }
-
-                        if (foundRank !== null && foundExp !== null) {
-                            if (!(foundRank in rankMasterObj)) {
-                                rankMasterObj[foundRank] = 0;
-                            }
-                            parsedMembers.push({
-                                name: candidateName,
-                                rank: foundRank,
-                                exp: foundExp
-                            });
-                        }
                     }
                 }
             }
         }
 
         if (parsedMembers.length === 0) {
-            alert('メンバー情報を読み取れませんでした。\n「【所属者】」やメンバー一覧（No.・【称号】・プレイヤー名・階級・熟練度）が含まれているか確認してください。');
+            alert('メンバー情報を読み取れませんでした。\n「【称号】」と「プレイヤー名・階級・熟練度」が含まれているか確認してください。');
             return;
         }
 
