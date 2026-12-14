@@ -225,21 +225,36 @@ function toggleMemberImportArea() {
     }
 }
 
-// キャラクター名として無効なヘッダー・ログ・記号行かどうかを判定
+// キャラクター名として無効な行かどうかを判定
 function isInvalidPlayerName(str) {
     if (!str) return true;
     const t = str.trim();
     if (!t) return true;
-    // 「【...】」だけの行や日付ログ行
     if (/^【.+】$/.test(t) || /^【\d{4}\/\d{2}\/\d{2}/.test(t)) return true;
-    // テーブルヘッダー行（名前	機体	ハンドル名	ランク	熟練度	戦歴	勝率	削除まで）
-    if (t.includes('ハンドル名') && t.includes('熟練度') && t.includes('戦歴')) return true;
-    if (['画像', '名前', '機体', 'ハンドル名', 'ランク', '熟練度', '戦歴', '勝率', '削除まで'].includes(t)) return true;
-    // 「貢献ポイント今月:...」や「あと99日...」などの行
+    if (t.includes('ハンドル名') || t.includes('熟練度') || t.includes('戦歴') || t.includes('削除まで')) return true;
+    if (['画像', '名前', '機体', 'ランク', '勝率'].includes(t)) return true;
     if (t.startsWith('貢献ポイント') || t.startsWith('あと')) return true;
-    // 純粋な数字や勝率（96%）のみ
     if (/^\d+%?$/.test(t)) return true;
     return false;
+}
+
+// 行から「階級名」と「熟練度」を抽出
+function extractRankAndExpFromLine(line, rankExpRegex, fallbackRankExpRegex) {
+    if (!line || line.includes('ハンドル名') || line.includes('熟練度')) return null;
+
+    if (rankExpRegex) {
+        const m = line.match(rankExpRegex);
+        if (m) {
+            return { rank: m[1].trim(), exp: Number(m[2]) };
+        }
+    }
+
+    const fb = line.match(fallbackRankExpRegex);
+    if (fb && !isInvalidPlayerName(fb[1])) {
+        return { rank: fb[1].trim(), exp: Number(fb[2]) };
+    }
+
+    return null;
 }
 
 // 勢力詳細ページや勢力所属メンバー一覧コピペテキストから「プレイヤー名・階級・熟練度」を抽出して一括取込
@@ -261,9 +276,8 @@ function importMembersFromPaste() {
         const rankKeys = Object.keys(rankMasterObj);
         const sortedRanks = [...rankKeys].sort((a, b) => b.length - a.length);
         const rankPattern = sortedRanks.map(r => r.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
-        const rankExpRegex = rankPattern ? new RegExp(`(${rankPattern})[\\s\\t]+(\\d+)`) : null;
-        // 「階級名 + タブ/空白 + 熟練度(数値) + タブ/空白 + ○○戦」の並びを直接抽出
-        const fallbackRankExpRegex = /([^\s\t]+?)[\s\t]+(\d+)[\s\t]+\d+戦/;
+        const rankExpRegex = rankPattern ? new RegExp(`(?:^|[\\s\\t])(${rankPattern})[\\s\\t]+(\\d+)(?:[\\s\\t]|$)`) : null;
+        const fallbackRankExpRegex = /(?:^|[\s\t])([^\s\t]+?)[\s\t]+(\d+)[\s\t]+\d+戦/;
 
         const lines = rawText.split(/\r?\n/).map(line => line.trim()).filter(line => line !== '');
         const parsedMembers = [];
@@ -272,10 +286,8 @@ function importMembersFromPaste() {
         for (let i = 0; i < lines.length; i++) {
             const line = lines[i];
 
-            // 「【称号】」の直後にキャラクター名が来るパターンを探す
-            // （日付ログ【2026/12/01...】は除外）
+            // 称号行（【...】）を起点にする（日付ログ【2026/...】は除外）
             if (/^【.+】$/.test(line) && !/^【\d{4}\/\d{2}\/\d{2}/.test(line)) {
-                // 連続する「【称号】【称号】」をまとめてスキップ
                 let cursor = i + 1;
                 while (cursor < lines.length && /^【.+】$/.test(lines[cursor])) {
                     cursor++;
@@ -287,41 +299,24 @@ function importMembersFromPaste() {
                         continue;
                     }
 
-                    let foundRank = null;
-                    let foundExp = null;
-
-                    // キャラクター名の行から最大10行以内で「階級 + 熟練度」を探す
-                    for (let j = cursor + 1; j <= Math.min(cursor + 10, lines.length - 1); j++) {
-                        // 次のメンバーの称号行やログ行に入ったら探索打ち切り
+                    let found = null;
+                    for (let j = cursor + 1; j <= Math.min(cursor + 8, lines.length - 1); j++) {
                         if (/^【.+】$/.test(lines[j])) break;
                         if (lines[j] === '画像') break;
 
-                        if (rankExpRegex) {
-                            const match = lines[j].match(rankExpRegex);
-                            if (match) {
-                                foundRank = match[1];
-                                foundExp = Number(match[2]);
-                                break;
-                            }
-                        }
-
-                        const fbMatch = lines[j].match(fallbackRankExpRegex);
-                        if (fbMatch && !isInvalidPlayerName(fbMatch[1])) {
-                            foundRank = fbMatch[1];
-                            foundExp = Number(fbMatch[2]);
-                            break;
-                        }
+                        found = extractRankAndExpFromLine(lines[j], rankExpRegex, fallbackRankExpRegex);
+                        if (found) break;
                     }
 
-                    if (foundRank !== null && foundExp !== null && !seenNames.has(candidateName)) {
+                    if (found && !seenNames.has(candidateName)) {
                         seenNames.add(candidateName);
-                        if (!(foundRank in rankMasterObj)) {
-                            rankMasterObj[foundRank] = 0;
+                        if (!(found.rank in rankMasterObj)) {
+                            rankMasterObj[found.rank] = 0;
                         }
                         parsedMembers.push({
                             name: candidateName,
-                            rank: foundRank,
-                            exp: foundExp
+                            rank: found.rank,
+                            exp: found.exp
                         });
                     }
                 }
