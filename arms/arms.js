@@ -204,7 +204,7 @@ function initUpgradeInputs() {
 
     for (const key in UPGRADE_CONFIG) {
         const item = UPGRADE_CONFIG[key];
-        let changeStr = item.rate ? `+${item.rate * 100}%(300未満切上/300以上切捨)` : (item.value > 0 ? `+${item.value}` : `${item.value}`);
+        let changeStr = item.rate ? `+${item.rate * 100}%(初期値基準・切上)` : (item.value > 0 ? `+${item.value}` : `${item.value}`);
         
         container.innerHTML += `
             <div class="sim-form-group" id="group_${key}">
@@ -411,23 +411,12 @@ function calculateSimulation() {
     }
 
     // --- 1. ステータス計算 ---
-    let currentPower = basePower;
+    const powerStep = Math.ceil(basePower * UPGRADE_CONFIG.power.rate);
     const maxPowerLimit = basePower * 2; // 威力（ダメージ）は初期値の2倍までがキャップ
+    let currentPower = basePower + (counts.power * powerStep);
 
-    for (let i = 0; i < Math.abs(counts.power); i++) {
-        const rawDiff = currentPower * UPGRADE_CONFIG.power.rate;
-        const diff = currentPower >= 300 ? Math.floor(rawDiff) : Math.ceil(rawDiff);
-
-        if (counts.power > 0) {
-            if (currentPower + diff <= maxPowerLimit) {
-                currentPower += diff;
-            } else {
-                currentPower = maxPowerLimit;
-                break;
-            }
-        } else {
-            currentPower -= diff;
-        }
+    if (counts.power > 0 && currentPower > maxPowerLimit) {
+        currentPower = maxPowerLimit;
     }
 
     // 最低射程の計算（最小値は 0 に制限）
