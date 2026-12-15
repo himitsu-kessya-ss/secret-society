@@ -204,7 +204,7 @@ function initUpgradeInputs() {
 
     for (const key in UPGRADE_CONFIG) {
         const item = UPGRADE_CONFIG[key];
-        let changeStr = item.rate ? `+${item.rate * 100}%(切り上げ)` : (item.value > 0 ? `+${item.value}` : `${item.value}`);
+        let changeStr = item.rate ? `+${item.rate * 100}%(300未満切上/300以上切捨)` : (item.value > 0 ? `+${item.value}` : `${item.value}`);
         
         container.innerHTML += `
             <div class="sim-form-group" id="group_${key}">
@@ -415,7 +415,9 @@ function calculateSimulation() {
     const maxPowerLimit = basePower * 2; // 威力（ダメージ）は初期値の2倍までがキャップ
 
     for (let i = 0; i < Math.abs(counts.power); i++) {
-        const diff = Math.ceil(currentPower * UPGRADE_CONFIG.power.rate);
+        const rawDiff = currentPower * UPGRADE_CONFIG.power.rate;
+        const diff = currentPower >= 300 ? Math.floor(rawDiff) : Math.ceil(rawDiff);
+
         if (counts.power > 0) {
             if (currentPower + diff <= maxPowerLimit) {
                 currentPower += diff;
