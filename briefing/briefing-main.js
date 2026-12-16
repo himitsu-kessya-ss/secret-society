@@ -56,15 +56,23 @@ function bindMechaModalDefaultSelection() {
     }
 }
 
+// 作戦シートの全行DOM入力値を ev.tactics に同期するヘルパー
+function collectAllTacticsRowsFromDOM(ev) {
+    if (!ev || !Array.isArray(ev.tactics)) return;
+    const rows = document.querySelectorAll('#tbody-tactics tr');
+    rows.forEach((tr, idx) => {
+        if (ev.tactics[idx]) {
+            collectRowDataFromDOM(idx, ev);
+        }
+    });
+}
+
 // 【再計算ボタン用】全行のDOM入力値とメンバー階級を取り込んで表示・集計を一括再計算する
 function recalculateTacticsSheet() {
     const ev = events.find(e => e.id === currentEventId);
     if (!ev) return;
 
-    const rows = document.querySelectorAll('#tbody-tactics tr');
-    rows.forEach((tr, idx) => {
-        collectRowDataFromDOM(idx, ev);
-    });
+    collectAllTacticsRowsFromDOM(ev);
 
     // 再描画すると row.sync がリセットされるため、現在の「更新対象」チェック状態を保持して復元する
     const syncStates = ev.tactics.map(r => !!r.sync);
@@ -936,9 +944,13 @@ function loadEventSheet(ev) {
 }
 
 function switchTab(tabName) {
-    if (currentTab === 'member' && currentEventId) {
-        const ev = events.find(e => e.id === currentEventId);
-        if (ev) collectMembersFromDOM(ev);
+    const ev = events.find(e => e.id === currentEventId);
+    if (ev) {
+        if (currentTab === 'member') {
+            collectMembersFromDOM(ev);
+        } else if (currentTab === 'plan') {
+            collectAllTacticsRowsFromDOM(ev);
+        }
     }
 
     currentTab = tabName;
@@ -949,12 +961,10 @@ function switchTab(tabName) {
     if (tabName === 'plan') {
         document.querySelectorAll('.tab-btn')[0].classList.add('active');
         document.getElementById('tab-plan').classList.remove('hidden');
-        const ev = events.find(e => e.id === currentEventId);
         if (ev) renderTacticsTable(ev);
     } else if (tabName === 'member') {
         document.querySelectorAll('.tab-btn')[1].classList.add('active');
         document.getElementById('tab-member').classList.remove('hidden');
-        const ev = events.find(e => e.id === currentEventId);
         if (ev) renderMemberTable(ev);
     } else if (tabName === 'summary') {
         document.querySelectorAll('.tab-btn')[2].classList.add('active');
@@ -1387,13 +1397,19 @@ function renderSummaryCards() {
                     r.t5 ? `${r.t5}(${r.l5})` : ''
                 ].filter(Boolean).join(', ');
 
+                const mechaData = MECHA_DB[r.mecha] || { hp: 0, cost: 0 };
+                const addCost = mInfo && mInfo.rank ? (RANK_MASTER[mInfo.rank] || 0) : 0;
+                const calcCost = (r.mecha ? mechaData.cost : 0) + addCost;
+                const displayActualCost = (r.actualCost !== undefined && r.actualCost !== null) ? r.actualCost : calcCost;
+                const displayHp = (r.hp !== undefined && r.hp !== null && Number(r.hp) !== 0) ? r.hp : (mechaData.hp || 0);
+
                 tacticsHtml += `
                     <div style="border-top: 1px dashed var(--border); padding-top: 8px; margin-top: 8px;">
                         <div style="display: flex; justify-content: space-between; color: var(--accent); font-size: 0.9rem; font-weight: bold;">
                             <span>[作戦${idx + 1}] 団体: ${r.tactic || '-'}</span>
                             <span>登場 T: ${r.turn}</span>
                         </div>
-                        <div style="font-size: 0.85rem; margin-top: 3px;"><strong>機体:</strong> ${r.mecha || '-'} (実HP: ${r.hp} / <strong>実コスト:</strong> <span style="color: var(--accent-warn);">${r.actualCost !== undefined ? r.actualCost : 0}</span>)</div>
+                        <div style="font-size: 0.85rem; margin-top: 3px;"><strong>機体:</strong> ${r.mecha || '-'} (実HP: ${displayHp} / <strong>実コスト:</strong> <span style="color: var(--accent-warn);">${displayActualCost}</span>)</div>
                         <div style="font-size: 0.85rem;"><strong>武装:</strong> ${r.weapon || '-'} (射程: ${r.minR}〜${r.maxR})</div>
                         <div style="font-size: 0.85rem;"><strong>装備:</strong> ${r.equip || '-'}</div>
                         <div style="margin-top: 4px; color: var(--text-muted); font-size: 0.80rem;">
