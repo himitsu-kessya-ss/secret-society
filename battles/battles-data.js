@@ -214,5 +214,35 @@ const battleEvents = [
                 description: "Created by Gemini"
             }
         ]
+    },
+    {
+        eventName: "交流戦)結社vs星屑連合_低コ・能力フリー(85,550)",
+        battles: [
+            {
+                roundName: "大会概要",
+                url: "./交流戦)結社vs星屑連合_低コ・能力フリー(85,550)/summary.html",
+                description: "レギュなど大会概要"
+            },
+            {
+                roundName: "大会結果まとめ",
+                url: "./交流戦)結社vs星屑連合_低コ・能力フリー(85,550)/result.html",
+                description: "勝敗やスコアなどの結果データ"
+            },
+            {
+                roundName: "戦闘ログ (1〜100ターン)",
+                url: "./交流戦)結社vs星屑連合_低コ・能力フリー(85,550)/1-100.html",
+                description: "戦闘詳細"
+            },
+            {
+                roundName: "戦闘ログ (101〜200ターン)",
+                url: "./交流戦)結社vs星屑連合_低コ・能力フリー(85,550)/101-200.html",
+                description: "戦闘詳細"
+            },
+            {
+                roundName: "短編ストーリー",
+                url: "./交流戦)結社vs星屑連合_低コ・能力フリー(85,550)/novel.html",
+                description: "Created by Gemini"
+            }
+        ]
     }
 ];
