@@ -244,5 +244,35 @@ const battleEvents = [
                 description: "Created by Gemini"
             }
         ]
+    },
+    {
+        eventName: "2026_X’mas大会",
+        battles: [
+            {
+                roundName: "大会概要",
+                url: "./2026_X’mas大会/summary.html",
+                description: "レギュなど大会概要"
+            },
+            {
+                roundName: "大会結果まとめ",
+                url: "./2026_X’mas大会/result.html",
+                description: "勝敗やスコアなどの結果データ"
+            },
+            {
+                roundName: "戦闘ログ (1〜100ターン)",
+                url: "./2026_X’mas大会/1-100.html",
+                description: "戦闘詳細"
+            },
+            {
+                roundName: "戦闘ログ (101〜200ターン)",
+                url: "./2026_X’mas大会/101-200.html",
+                description: "戦闘詳細"
+            },
+            {
+                roundName: "短編ストーリー",
+                url: "./2026_X’mas大会/novel.html",
+                description: "Created by Gemini"
+            }
+        ]
     }
 ];
