@@ -30,18 +30,21 @@
         <div class="tool-section">
             <span class="tool-title">① 今日の最初のHCを計算</span>
 
-            <!-- 入力欄 ＋ 補助ボタン ＋ 30の倍数（余り）表示 -->
+            <!-- 入力欄 ＋ 補助ボタン（+ / -） ＋ 次の30の倍数までの残り表示 -->
             <div class="calc-input-row">
                 <div class="input-with-buttons">
                     <input type="number" id="input-battle" class="calc-input" placeholder="現在の総戦闘回数を入力して下さい...">
-                    <div class="inc-btn-group">
+                    <div class="inc-btn-grid">
                         <button type="button" class="inc-btn" data-add="1">+1</button>
                         <button type="button" class="inc-btn" data-add="10">+10</button>
                         <button type="button" class="inc-btn" data-add="100">+100</button>
+                        <button type="button" class="inc-btn dec-btn" data-add="-1">-1</button>
+                        <button type="button" class="inc-btn dec-btn" data-add="-10">-10</button>
+                        <button type="button" class="inc-btn dec-btn" data-add="-100">-100</button>
                     </div>
                 </div>
                 <div id="mod30-display" class="mod30-badge">
-                    <span class="mod30-label">30で割った余り</span>
+                    <span class="mod30-label">次の30の倍数まで</span>
                     <span class="mod30-value">-</span>
                     <span class="mod30-next">総戦闘回数を入力</span>
                 </div>
