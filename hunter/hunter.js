@@ -1,7 +1,9 @@
-// hunter.js （完全版：HCとスクランブルの計算式による独立2列表示）
+// hunter.js （統合スケジュール表・入力補助・mod30表示・明日のHCトグル・大当たりベスト10遅延読み込み対応）
 $(document).ready(function () {
     let globalMechDataList = [];
     let globalRouteData = [];
+    let showTomorrowCol = false;
+    let isJackpotLoaded = false;
 
     // 早見表のHTMLを自動生成して埋め込む
     function initHayamiTable() {
@@ -45,49 +47,76 @@ $(document).ready(function () {
         return { day: d, addVal: 111, range: "1 - 100" };
     }
 
-    // ① 計算機と＋1500戦スケジュール（HCとスクランブルを別列で統合）の即時反映
+    // 30で割った余りの表示を更新
+    function updateMod30Display(prev) {
+        const badge = $('#mod30-display');
+        const valEl = badge.find('.mod30-value');
+        const nextEl = badge.find('.mod30-next');
+
+        if (isNaN(prev) || prev < 0) {
+            badge.removeClass('is-zero');
+            valEl.text('-');
+            nextEl.text('総戦闘回数を入力');
+            return;
+        }
+
+        const mod = prev % 30;
+        const remain = mod === 0 ? 0 : 30 - mod;
+
+        valEl.text(mod);
+        if (mod === 0) {
+            badge.addClass('is-zero');
+            nextEl.text('★ 30の倍数（ご褒美！）');
+        } else {
+            badge.removeClass('is-zero');
+            nextEl.text(`次の30の倍数まで あと ${remain} 戦`);
+        }
+    }
+
+    // ① 計算機と＋1500戦スケジュール（今日のHC・スクランブル・明日のHCを1表に統合）の即時反映
     function updateSchedules() {
-        const prev = parseInt($('#input-battle').val());
+        const prev = parseInt($('#input-battle').val(), 10);
         const data = getTodayData();
         const tomorrowData = getTomorrowData();
 
+        updateMod30Display(prev);
+
         const scheduleArea = $('#schedule-area');
         const tbody = document.querySelector('#schedule-table tbody');
-        
-        const tomorrowScheduleArea = $('#tomorrow-schedule-area');
-        const tomorrowTbody = document.querySelector('#tomorrow-schedule-table tbody');
+        const tomorrowHeader = $('#th-tomorrow-hc-col');
 
-        if (isNaN(prev)) { 
-            $('#calc-res').text("数値を入力してください"); 
+        if (isNaN(prev)) {
+            $('#calc-res').text("数値を入力してください");
             scheduleArea.hide();
-            tomorrowScheduleArea.hide();
-            return; 
+            return;
         }
-        
+
         const startBattle = prev + 1;
         const maxBattle = prev + 1500;
 
         // サブテキストおよびテーブル見出しに実際の周期数値を反映
-        $('#today-subtext').text(`※本日の加算値（周期: ${data.addVal}）をベースにHCおよびスクランブル出現タイミングを表示します。`);
-        $('#tomorrow-subtext').text(`※同じ戦闘回数における「今日のHC（周期: ${data.addVal}）」と「明日のHC（周期: ${tomorrowData.addVal}）」のタイミングを比較できます。`);
-        
-        // ヘッダー名に実際の周期数値を反映
-        $('#th-today-hc-col').text(`HC（${data.addVal}）`);
-        $('#th-today-label').text(`今日のHC（${data.addVal}）`);
-        $('#th-tomorrow-label').text(`明日のHC（${tomorrowData.addVal}）`);
+        if (showTomorrowCol) {
+            $('#today-subtext').text(`※本日の加算値（周期: ${data.addVal}）、スクランブル（158戦ごと）、明日のHC（周期: ${tomorrowData.addVal}）を表示しています。`);
+        } else {
+            $('#today-subtext').text(`※本日の加算値（周期: ${data.addVal}）をベースにHCおよびスクランブル出現タイミングを表示します。`);
+        }
 
-        // --- 当日のHCスケジュール ＆ スクランブルの2列マップ作成 ---
+        $('#th-today-hc-col').text(`HC（${data.addVal}）`);
+        tomorrowHeader.text(`明日のHC（${tomorrowData.addVal}）`);
+        tomorrowHeader.toggle(showTomorrowCol);
+
+        // 最初の今日のHC
         const firstHc = Math.floor((prev / data.addVal) + 1) * data.addVal;
         $('#calc-res').html(`今日の最初のHCは <strong style="color:var(--accent-color);">${firstHc.toLocaleString()}</strong> 戦目です`);
 
         let events = {};
 
-        // 1. HCの発生タイミングをマッピング
+        // 1. 今日のHCの発生タイミングをマッピング
         let currentHc = firstHc;
         let hcCount = 1;
         while (currentHc <= maxBattle) {
             if (currentHc >= startBattle) {
-                if (!events[currentHc]) events[currentHc] = { hc: '', scramble: '' };
+                if (!events[currentHc]) events[currentHc] = { hc: '', scramble: '', tomorrowHc: '' };
                 events[currentHc].hc = `${hcCount}回目`;
             }
             currentHc += data.addVal;
@@ -98,105 +127,131 @@ $(document).ready(function () {
         const scrambleInterval = 158;
         let sBattle = Math.floor(prev / scrambleInterval) * scrambleInterval + scrambleInterval;
         let scrambleCount = 1;
-
         while (sBattle <= maxBattle) {
-            // スクラブルのカウントを正しく追跡するため、より小さい戦闘回数からの累積を考慮
             if (sBattle >= startBattle) {
-                if (!events[sBattle]) events[sBattle] = { hc: '', scramble: '' };
+                if (!events[sBattle]) events[sBattle] = { hc: '', scramble: '', tomorrowHc: '' };
                 events[sBattle].scramble = `${scrambleCount}回目`;
             }
             sBattle += scrambleInterval;
             scrambleCount++;
         }
 
-        const sortedBattles = Object.keys(events).map(Number).sort((a, b) => a - b);
-
-        tbody.innerHTML = '';
-        if (sortedBattles.length > 0) {
-            scheduleArea.show();
-            sortedBattles.forEach(battle => {
-                const item = events[battle];
-                const tr = document.createElement('tr');
-                
-                // 行のハイライト切り替え（両方重なる場合、スクランブルのみ、HCのみ）
-                if (item.hc && item.scramble) {
-                    tr.className = 'row-both';
-                } else if (item.scramble) {
-                    tr.className = 'row-scramble';
-                } else {
-                    tr.className = 'row-hc';
-                }
-
-                tr.innerHTML = `
-                    <td><strong>${battle.toLocaleString()}戦</strong></td>
-                    <td>${item.hc || 'ー'}</td>
-                    <td class="${item.scramble ? 'col-scramble' : ''}">${item.scramble || 'ー'}</td>
-                `;
-                tbody.appendChild(tr);
-            });
-        } else {
-            scheduleArea.hide();
-        }
-
-        // --- 明日のスケジュール表（当日HC ＆ 明日HC の2列比較用マップ作成） ---
-        let combinedEvents = {};
-
-        let tCurrentHc = Math.floor((prev / data.addVal) + 1) * data.addVal;
-        let tHcCount = 1;
-        while (tCurrentHc <= maxBattle) {
-            if (tCurrentHc >= startBattle) {
-                if (!combinedEvents[tCurrentHc]) combinedEvents[tCurrentHc] = { todayHc: '', tomorrowHc: '' };
-                combinedEvents[tCurrentHc].todayHc = `${tHcCount}回目`;
-            }
-            tCurrentHc += data.addVal;
-            tHcCount++;
-        }
-
+        // 3. 明日のHCの発生タイミングをマッピング
         let tmCurrentHc = Math.floor((prev / tomorrowData.addVal) + 1) * tomorrowData.addVal;
         let tmHcCount = 1;
         while (tmCurrentHc <= maxBattle) {
             if (tmCurrentHc >= startBattle) {
-                if (!combinedEvents[tmCurrentHc]) combinedEvents[tmCurrentHc] = { todayHc: '', tomorrowHc: '' };
-                combinedEvents[tmCurrentHc].tomorrowHc = `${tmHcCount}回目`;
+                if (!events[tmCurrentHc]) events[tmCurrentHc] = { hc: '', scramble: '', tomorrowHc: '' };
+                events[tmCurrentHc].tomorrowHc = `${tmHcCount}回目`;
             }
             tmCurrentHc += tomorrowData.addVal;
             tmHcCount++;
         }
 
-        const combinedSortedBattles = Object.keys(combinedEvents).map(Number).sort((a, b) => a - b);
+        const sortedBattles = Object.keys(events).map(Number).sort((a, b) => a - b);
 
-        tomorrowTbody.innerHTML = '';
-        if (combinedSortedBattles.length > 0) {
-            tomorrowScheduleArea.show();
-            combinedSortedBattles.forEach(battle => {
-                const item = combinedEvents[battle];
-                const tr = document.createElement('tr');
+        tbody.innerHTML = '';
+        let renderedCount = 0;
+
+        sortedBattles.forEach(battle => {
+            const item = events[battle];
+
+            // 明日のHCが非表示のときは、今日のHCもスクランブルもない行（明日のHCのみの行）は描画しない
+            if (!showTomorrowCol && !item.hc && !item.scramble) {
+                return;
+            }
+
+            const tr = document.createElement('tr');
+            if (item.hc && item.scramble) {
+                tr.className = 'row-both';
+            } else if (item.hc) {
                 tr.className = 'row-hc';
+            } else if (item.scramble) {
+                tr.className = 'row-scramble';
+            } else {
+                tr.className = 'row-tomorrow-only';
+            }
 
-                tr.innerHTML = `
-                    <td><strong>${battle.toLocaleString()}戦</strong></td>
-                    <td>${item.todayHc || 'ー'}</td>
-                    <td class="col-tomorrow">${item.tomorrowHc || 'ー'}</td>
-                `;
-                tomorrowTbody.appendChild(tr);
-            });
+            const battleTdClass = item.hc ? 'cell-today-hc-highlight' : '';
+            const hcTdClass = item.hc ? 'cell-today-hc-highlight' : '';
+            const scrambleTdClass = item.scramble ? 'col-scramble' : '';
+            const tomorrowTdClass = item.tomorrowHc ? 'col-tomorrow' : '';
+
+            const tomorrowTdHtml = showTomorrowCol
+                ? `<td class="${tomorrowTdClass}">${item.tomorrowHc || 'ー'}</td>`
+                : '';
+
+            tr.innerHTML = `
+                <td class="${battleTdClass}"><strong>${battle.toLocaleString()}戦</strong></td>
+                <td class="${hcTdClass}">${item.hc || 'ー'}</td>
+                <td class="${scrambleTdClass}">${item.scramble || 'ー'}</td>
+                ${tomorrowTdHtml}
+            `;
+            tbody.appendChild(tr);
+            renderedCount++;
+        });
+
+        if (renderedCount > 0) {
+            scheduleArea.show();
         } else {
-            tomorrowScheduleArea.hide();
+            scheduleArea.hide();
         }
     }
 
-    $('#input-battle').on('input', function() {
+    // 入力欄の変更
+    $('#input-battle').on('input', function () {
         updateSchedules();
     });
 
-    // ② 今日のデータ更新 & ③ ランキング解析のトリガー
+    // +1 / +10 / +100 補助ボタン
+    $('.inc-btn').on('click', function () {
+        const addVal = parseInt($(this).data('add'), 10);
+        const currentVal = parseInt($('#input-battle').val(), 10);
+        const nextVal = (isNaN(currentVal) ? 0 : currentVal) + addVal;
+        $('#input-battle').val(nextVal);
+        updateSchedules();
+    });
+
+    // 「明日のHCを表示 / 非表示」トグルボタン
+    $('#toggle-tomorrow-btn').on('click', function () {
+        showTomorrowCol = !showTomorrowCol;
+        if (showTomorrowCol) {
+            $(this).addClass('active').text('📅 明日のHCを非表示');
+        } else {
+            $(this).removeClass('active').text('📅 明日のHCを表示');
+        }
+        updateSchedules();
+    });
+
+    // ② 今日のデータ更新（軽量化のため、ここではCSV読み込みを行わない）
     function refreshTodayTab() {
         const data = getTodayData();
         $('#today-info').html(`本日は ${data.day}日： 加算値 <b style="color:var(--accent-color);">${data.addVal}</b> / 出現No <b style="color:var(--accent-color);">${data.range}</b>`);
-        
-        const [min, max] = data.range.split(' - ').map(s => parseInt(s.trim()));
-        loadAndRankUnits(min, max);
     }
+
+    // ③ 「今日の大当たり！」表示ボタン押下時のみ読み込み＆描画
+    $('#btn-show-jackpot').on('click', function () {
+        const area = $('#jackpot-area');
+        if (isJackpotLoaded) {
+            // すでに読み込み済みの場合は表示・非表示を切り替え
+            if (area.is(':visible')) {
+                area.hide();
+                $(this).text('今日の大当たり！を表示（ベスト10）');
+            } else {
+                area.show();
+                $(this).text('今日の大当たり！を非表示');
+            }
+            return;
+        }
+
+        const data = getTodayData();
+        const [min, max] = data.range.split(' - ').map(s => parseInt(s.trim(), 10));
+        $('#rank-fame').html('解析中...');
+        $('#rank-point').html('解析中...');
+        area.show();
+        $(this).text('読み込み中...').prop('disabled', true);
+        loadAndRankUnits(min, max);
+    });
 
     // CSVパーサー（ダブルクォーテーション対応）
     function parseCSV(text) {
@@ -250,7 +305,7 @@ $(document).ready(function () {
     }
 
     function getMechColumnIndices() {
-        return { 
+        return {
             nameIdx: 1,      // 機体名
             fameIdx: 14,     // 名声（15番目）
             creditIdx: 18    // クレジット（19番目）
@@ -259,7 +314,7 @@ $(document).ready(function () {
 
     function calculateCumulativeCost(targetMechName) {
         const { nameIdx, fameIdx, creditIdx } = getMechColumnIndices();
-        
+
         let targetRow = null;
         for (let i = 0; i < globalRouteData.length; i++) {
             let row = globalRouteData[i];
@@ -304,6 +359,8 @@ $(document).ready(function () {
 
         if (globalMechDataList.length > 0 && globalRouteData.length > 0) {
             processRanking(min, max);
+            isJackpotLoaded = true;
+            $('#btn-show-jackpot').text('今日の大当たり！を非表示').prop('disabled', false);
             return;
         }
 
@@ -311,14 +368,17 @@ $(document).ready(function () {
             fetch(MECH_CSV).then(res => res.text()),
             fetch(ROUTE_CSV).then(res => res.text())
         ])
-        .then(([mechCsv, routeCsv]) => {
-            globalMechDataList = parseCSV(mechCsv);
-            globalRouteData = parseCSV(routeCsv);
-            processRanking(min, max);
-        })
-        .catch(error => {
-            $('#unit-error').text("CSV読み込みエラー: " + error.message).show();
-        });
+            .then(([mechCsv, routeCsv]) => {
+                globalMechDataList = parseCSV(mechCsv);
+                globalRouteData = parseCSV(routeCsv);
+                processRanking(min, max);
+                isJackpotLoaded = true;
+                $('#btn-show-jackpot').text('今日の大当たり！を非表示').prop('disabled', false);
+            })
+            .catch(error => {
+                $('#unit-error').text("CSV読み込みエラー: " + error.message).show();
+                $('#btn-show-jackpot').text('今日の大当たり！を表示（ベスト10）').prop('disabled', false);
+            });
     }
 
     function processRanking(min, max) {
@@ -358,13 +418,14 @@ $(document).ready(function () {
     }
 
     function displayCustomRank(dataArray, sortKey, targetId, labelName, valColor) {
-        const sorted = [...dataArray].sort((a, b) => b[sortKey] - a[sortKey]).slice(0, 3);
+        // 上位10位まで表示
+        const sorted = [...dataArray].sort((a, b) => b[sortKey] - a[sortKey]).slice(0, 10);
 
         let html = '';
         sorted.forEach((u, i) => {
             let valStr = u[sortKey].toLocaleString();
             html += `<div class="unit-card">
-                <span class="rank-badge">${i+1}</span><strong>${u.name}</strong>
+                <span class="rank-badge">${i + 1}</span><strong>${u.name}</strong>
                 <span class="unit-val" style="color:${valColor};">${labelName}: ${valStr}</span>
            </div>`;
         });
@@ -372,8 +433,9 @@ $(document).ready(function () {
     }
 
     // タブ切り替え処理
-    $('.tab-btn').on('click', function() {
-        $('.tab-btn').removeClass('active');$(this).addClass('active');
+    $('.tab-btn').on('click', function () {
+        $('.tab-btn').removeClass('active');
+        $(this).addClass('active');
         const type = $(this).data('type');
 
         $('#today-tool, #text-content-display, #content-frame, #static-table-area').hide();
