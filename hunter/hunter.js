@@ -1,4 +1,4 @@
-// hunter.js （統合スケジュール表・入力補助・mod30表示・明日のHCトグル・大当たりベスト10遅延読み込み対応）
+// hunter.js （統合スケジュール表・+/-入力補助・30の倍数残り強調・明日のHCトグル・大当たりベスト10両値併記対応）
 $(document).ready(function () {
     let globalMechDataList = [];
     let globalRouteData = [];
@@ -47,7 +47,7 @@ $(document).ready(function () {
         return { day: d, addVal: 111, range: "1 - 100" };
     }
 
-    // 30で割った余りの表示を更新
+    // 次の30の倍数までの残り戦数を強調表示
     function updateMod30Display(prev) {
         const badge = $('#mod30-display');
         const valEl = badge.find('.mod30-value');
@@ -63,13 +63,14 @@ $(document).ready(function () {
         const mod = prev % 30;
         const remain = mod === 0 ? 0 : 30 - mod;
 
-        valEl.text(mod);
         if (mod === 0) {
             badge.addClass('is-zero');
-            nextEl.text('★ 30の倍数（ご褒美！）');
+            valEl.text('★ ご褒美！');
+            nextEl.text('30の倍数達成（余り: 0）');
         } else {
             badge.removeClass('is-zero');
-            nextEl.text(`次の30の倍数まで あと ${remain} 戦`);
+            valEl.text(`あと ${remain} 戦`);
+            nextEl.text(`30で割った余り: ${mod}`);
         }
     }
 
@@ -203,11 +204,12 @@ $(document).ready(function () {
         updateSchedules();
     });
 
-    // +1 / +10 / +100 補助ボタン
+    // +1 / +10 / +100 / -1 / -10 / -100 補助ボタン
     $('.inc-btn').on('click', function () {
         const addVal = parseInt($(this).data('add'), 10);
         const currentVal = parseInt($('#input-battle').val(), 10);
-        const nextVal = (isNaN(currentVal) ? 0 : currentVal) + addVal;
+        const baseVal = isNaN(currentVal) ? 0 : currentVal;
+        const nextVal = Math.max(0, baseVal + addVal);
         $('#input-battle').val(nextVal);
         updateSchedules();
     });
@@ -233,7 +235,6 @@ $(document).ready(function () {
     $('#btn-show-jackpot').on('click', function () {
         const area = $('#jackpot-area');
         if (isJackpotLoaded) {
-            // すでに読み込み済みの場合は表示・非表示を切り替え
             if (area.is(':visible')) {
                 area.hide();
                 $(this).text('今日の大当たり！を表示（ベスト10）');
@@ -413,20 +414,24 @@ $(document).ready(function () {
             };
         });
 
-        displayCustomRank(processedUnits, 'totalFame', '#rank-fame', '総名声', '#00d4ff');
-        displayCustomRank(processedUnits, 'totalCredit', '#rank-point', '総クレジット', '#ffeb3b');
+        displayCustomRank(processedUnits, 'totalFame', '#rank-fame');
+        displayCustomRank(processedUnits, 'totalCredit', '#rank-point');
     }
 
-    function displayCustomRank(dataArray, sortKey, targetId, labelName, valColor) {
-        // 上位10位まで表示
+    function displayCustomRank(dataArray, sortKey, targetId) {
+        // 上位10位まで表示（どちらのランキングでも総名声・総クレジットの両方を併記）
         const sorted = [...dataArray].sort((a, b) => b[sortKey] - a[sortKey]).slice(0, 10);
 
         let html = '';
         sorted.forEach((u, i) => {
-            let valStr = u[sortKey].toLocaleString();
+            let fameStr = u.totalFame.toLocaleString();
+            let creditStr = u.totalCredit.toLocaleString();
             html += `<div class="unit-card">
                 <span class="rank-badge">${i + 1}</span><strong>${u.name}</strong>
-                <span class="unit-val" style="color:${valColor};">${labelName}: ${valStr}</span>
+                <div class="unit-stats">
+                    <span class="stat-fame">総名声: ${fameStr}</span>
+                    <span class="stat-credit">総クレジット: ${creditStr}</span>
+                </div>
            </div>`;
         });
         $(targetId).html(html);
