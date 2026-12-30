@@ -29,49 +29,55 @@
     <div id="today-tool" class="tool-container">
         <div class="tool-section">
             <span class="tool-title">① 今日の最初のHCを計算</span>
-            <input type="number" id="input-battle" class="calc-input" placeholder="現在の総戦闘回数を入力して下さい...">
+
+            <!-- 入力欄 ＋ 補助ボタン ＋ 30の倍数（余り）表示 -->
+            <div class="calc-input-row">
+                <div class="input-with-buttons">
+                    <input type="number" id="input-battle" class="calc-input" placeholder="現在の総戦闘回数を入力して下さい...">
+                    <div class="inc-btn-group">
+                        <button type="button" class="inc-btn" data-add="1">+1</button>
+                        <button type="button" class="inc-btn" data-add="10">+10</button>
+                        <button type="button" class="inc-btn" data-add="100">+100</button>
+                    </div>
+                </div>
+                <div id="mod30-display" class="mod30-badge">
+                    <span class="mod30-label">30で割った余り</span>
+                    <span class="mod30-value">-</span>
+                    <span class="mod30-next">総戦闘回数を入力</span>
+                </div>
+            </div>
+
             <div id="calc-res" class="result-box">現在の総戦闘回数を入力してください</div>
 
-            <!-- 当日のスケジュール表（HCとスクランブルを2列で表示） -->
+            <!-- 統合スケジュール表（戦闘回数 / 今日のHC / スクランブル / 明日のHC） -->
             <div id="schedule-area" style="margin-top: 20px; display: none;">
-                <div style="font-weight: bold; color: var(--accent-color); margin-bottom: 5px;">📊 入力した戦闘回数 ＋1500戦までのスケジュール（今日のHC ＆ スクランブル）</div>
-                <div class="schedule-subtext" id="today-subtext">※本日の加算値をベースにHCおよびスクランブル出現タイミングを表示します。</div>
+                <div class="schedule-header-row">
+                    <div>
+                        <div style="font-weight: bold; color: var(--accent-color); margin-bottom: 5px;">
+                            📊 入力した戦闘回数 ＋1500戦までのスケジュール（今日のHC ＆ スクランブル）
+                        </div>
+                        <div class="schedule-subtext" id="today-subtext">
+                            ※本日の加算値をベースにHCおよびスクランブル出現タイミングを表示します。
+                        </div>
+                    </div>
+                    <button type="button" id="toggle-tomorrow-btn" class="toggle-tomorrow-btn">
+                        📅 明日のHCを表示
+                    </button>
+                </div>
+
                 <table class="hc-schedule-table" id="schedule-table">
                     <thead>
                         <tr>
                             <th>戦闘回数</th>
                             <th id="th-today-hc-col">HC</th>
                             <th style="color: #ff7675;">スクランブル</th>
+                            <th id="th-tomorrow-hc-col" class="col-tomorrow-header" style="display: none;">明日のHC</th>
                         </tr>
                     </thead>
                     <tbody>
                         <!-- JavaScriptで動的に挿入されます -->
                     </tbody>
                 </table>
-            </div>
-
-            <!-- 明日のHC出現タイミング表（比較用：当日のHC ＆ 明日のHCの2列） -->
-            <div id="tomorrow-schedule-area" style="margin-top: 30px; display: none;">
-                <details style="background: rgba(0, 212, 255, 0.05); border: 1px solid var(--accent-color); border-radius: 8px; padding: 12px 15px;">
-                    <summary style="font-weight: bold; color: var(--accent-color); cursor: pointer; outline: none; font-size: 0.95rem;">
-                        📅 明日のHC出現タイミング表（比較）を開く（クリックで展開）
-                    </summary>
-                    <div style="margin-top: 15px;">
-                        <div class="schedule-subtext" id="tomorrow-subtext">※当日と翌日の周期を比較できます。</div>
-                        <table class="hc-schedule-table" id="tomorrow-schedule-table" style="margin-top: 10px;">
-                            <thead>
-                                <tr>
-                                    <th>戦闘回数</th>
-                                    <th id="th-today-label">今日のHC</th>
-                                    <th id="th-tomorrow-label" style="color: #ffeb3b;">明日のHC</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <!-- JavaScriptで動的に挿入されます -->
-                            </tbody>
-                        </table>
-                    </div>
-                </details>
             </div>
         </div>
 
@@ -81,16 +87,23 @@
         </div>
 
         <div class="tool-section">
-            <span class="tool-title">③ 🎯今日の大当たり！</span>
-            <div id="unit-error" style="color: #ff5555; margin-bottom: 10px; display: none;"></div>
-            <div class="unit-rank-grid">
-                <div>
-                    <div style="color: var(--accent-color); font-size: 0.9rem; border-bottom: 1px solid var(--accent-color); margin-bottom: 10px; padding-bottom: 5px;">総名声ランキング ベスト3</div>
-                    <div id="rank-fame">解析中...</div>
-                </div>
-                <div>
-                    <div style="color: #ffeb3b; font-size: 0.9rem; border-bottom: 1px solid #ffeb3b; margin-bottom: 10px; padding-bottom: 5px;">総クレジットランキング ベスト3</div>
-                    <div id="rank-point">解析中...</div>
+            <div class="jackpot-header-row">
+                <span class="tool-title" style="margin-bottom: 0;">③ 🎯今日の大当たり！</span>
+                <button type="button" id="btn-show-jackpot" class="jackpot-btn">
+                    今日の大当たり！を表示（ベスト10）
+                </button>
+            </div>
+            <div id="unit-error" style="color: #ff5555; margin: 10px 0; display: none;"></div>
+            <div id="jackpot-area" style="display: none; margin-top: 15px;">
+                <div class="unit-rank-grid">
+                    <div>
+                        <div style="color: var(--accent-color); font-size: 0.9rem; border-bottom: 1px solid var(--accent-color); margin-bottom: 10px; padding-bottom: 5px;">総名声ランキング ベスト10</div>
+                        <div id="rank-fame">未読み込み</div>
+                    </div>
+                    <div>
+                        <div style="color: #ffeb3b; font-size: 0.9rem; border-bottom: 1px solid #ffeb3b; margin-bottom: 10px; padding-bottom: 5px;">総クレジットランキング ベスト10</div>
+                        <div id="rank-point">未読み込み</div>
+                    </div>
                 </div>
             </div>
         </div>
