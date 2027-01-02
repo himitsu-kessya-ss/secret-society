@@ -67,7 +67,7 @@ header {
 
 /* 今日のHC ツールデザイン */
 .tool-container {
-    max-width: 900px; margin: 0 auto; background: var(--card-bg);
+    max-width: 920px; margin: 0 auto; background: var(--card-bg);
     padding: 25px; border-radius: 12px; border: 1px solid var(--accent-color);
     box-shadow: 0 10px 30px rgba(0,0,0,0.5);
 }
@@ -87,35 +87,37 @@ header {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    flex: 1 1 340px;
-    max-width: 500px;
+    flex: 1 1 420px;
+    max-width: 620px;
 }
 
 .calc-input {
     width: 100%;
-    padding: 12px;
+    padding: 12px 14px;
     background: #111;
     border: 1px solid var(--accent-color);
     color: white;
     border-radius: 4px;
-    font-size: 1rem;
+    font-size: 1.2rem;
+    font-weight: bold;
+    letter-spacing: 0.03em;
     box-sizing: border-box;
 }
 
 .inc-btn-grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(5, 1fr);
     gap: 8px;
 }
 
 .inc-btn {
-    padding: 8px 0;
+    padding: 8px 4px;
     background: #2f3640;
     color: var(--accent-color);
     border: 1px solid var(--accent-color);
     border-radius: 4px;
     font-weight: bold;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     cursor: pointer;
     transition: 0.15s;
 }
@@ -188,13 +190,42 @@ header {
     font-size: 1.1rem;
 }
 
-/* スケジュールヘッダー・トグルボタン */
+/* スケジュールヘッダー・ボタン群 */
 .schedule-header-row {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: flex-end;
     gap: 10px;
+}
+
+.schedule-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.apply-row-btn {
+    padding: 8px 14px;
+    background: rgba(0, 212, 255, 0.16);
+    color: var(--accent-color);
+    border: 1px solid var(--accent-color);
+    border-radius: 6px;
+    font-weight: bold;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: 0.2s;
+    white-space: nowrap;
+}
+
+.apply-row-btn:hover:not(:disabled) {
+    background: var(--accent-color);
+    color: #000;
+}
+
+.apply-row-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
 }
 
 .toggle-tomorrow-btn {
@@ -217,6 +248,12 @@ header {
 .toggle-tomorrow-btn.active {
     background: #ffeb3b;
     color: #000;
+}
+
+.selected-row-hint {
+    font-size: 0.82rem;
+    color: #90a4ae;
+    margin-top: 6px;
 }
 
 /* 今日の大当たり！ヘッダー・ボタン */
@@ -263,7 +300,7 @@ header {
 .hc-schedule-table {
     width: 100%;
     border-collapse: collapse;
-    margin-top: 12px;
+    margin-top: 10px;
     font-size: 0.95rem;
 }
 .hc-schedule-table th, .hc-schedule-table td {
@@ -275,6 +312,20 @@ header {
 .hc-schedule-table th {
     background-color: #2c3e50;
 }
+.hc-schedule-table tbody tr {
+    cursor: pointer;
+    transition: background-color 0.12s;
+}
+.hc-schedule-table tbody tr:hover td {
+    filter: brightness(1.18);
+}
+.hc-schedule-table tbody tr.is-selected td {
+    outline: 2px solid #00d4ff;
+    outline-offset: -2px;
+    background-color: rgba(0, 212, 255, 0.24) !important;
+    color: #ffffff !important;
+}
+
 .col-tomorrow-header {
     color: #ffeb3b !important;
 }
@@ -315,7 +366,10 @@ header {
 .hayami-table th { background: var(--accent-color); color: #000; padding: 10px; }
 .hayami-table td { border: 1px solid #444; padding: 8px; }
 
-/* スマホ幅調整 */
+/* スマホ・タブレット幅調整 */
+@media (max-width: 768px) {
+    .inc-btn-grid { grid-template-columns: repeat(3, 1fr); }
+}
 @media (max-width: 640px) {
     .unit-rank-grid { grid-template-columns: 1fr; }
     .mod30-badge { width: 100%; }
