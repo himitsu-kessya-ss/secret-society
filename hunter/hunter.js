@@ -1,9 +1,10 @@
-// hunter.js （統合スケジュール表・+/-入力補助・30の倍数残り強調・明日のHCトグル・大当たりベスト10両値併記対応）
+// hunter.js （統合スケジュール表・+/-10000〜1入力補助・行選択で総戦闘回数反映・30の倍数残り強調・大当たりベスト10両値併記対応）
 $(document).ready(function () {
     let globalMechDataList = [];
     let globalRouteData = [];
     let showTomorrowCol = false;
     let isJackpotLoaded = false;
+    let selectedBattle = null;
 
     // 早見表のHTMLを自動生成して埋め込む
     function initHayamiTable() {
@@ -74,6 +75,20 @@ $(document).ready(function () {
         }
     }
 
+    // 行選択ボタン・ヒント表示の同期
+    function syncRowSelectionUI() {
+        const btn = $('#apply-row-battle-btn');
+        const hint = $('#selected-row-hint');
+
+        if (selectedBattle !== null) {
+            btn.prop('disabled', false).text(`🎯 総戦闘回数を ${selectedBattle.toLocaleString()} に合わせる`);
+            hint.text(`選択中: ${selectedBattle.toLocaleString()}戦（ボタンを押すと数値入力ボックスに反映されます）`);
+        } else {
+            btn.prop('disabled', true).text('🎯 総戦闘回数をこの行に合わせる');
+            hint.text('※行をクリックして選択すると、上のボタンでその戦闘回数に合わせられます。');
+        }
+    }
+
     // ① 計算機と＋1500戦スケジュール（今日のHC・スクランブル・明日のHCを1表に統合）の即時反映
     function updateSchedules() {
         const prev = parseInt($('#input-battle').val(), 10);
@@ -88,6 +103,8 @@ $(document).ready(function () {
 
         if (isNaN(prev)) {
             $('#calc-res').text("数値を入力してください");
+            selectedBattle = null;
+            syncRowSelectionUI();
             scheduleArea.hide();
             return;
         }
@@ -153,6 +170,7 @@ $(document).ready(function () {
 
         tbody.innerHTML = '';
         let renderedCount = 0;
+        let foundSelectedInTable = false;
 
         sortedBattles.forEach(battle => {
             const item = events[battle];
@@ -163,15 +181,24 @@ $(document).ready(function () {
             }
 
             const tr = document.createElement('tr');
+            tr.dataset.battle = battle;
+
+            const rowClasses = [];
             if (item.hc && item.scramble) {
-                tr.className = 'row-both';
+                rowClasses.push('row-both');
             } else if (item.hc) {
-                tr.className = 'row-hc';
+                rowClasses.push('row-hc');
             } else if (item.scramble) {
-                tr.className = 'row-scramble';
+                rowClasses.push('row-scramble');
             } else {
-                tr.className = 'row-tomorrow-only';
+                rowClasses.push('row-tomorrow-only');
             }
+
+            if (selectedBattle === battle) {
+                rowClasses.push('is-selected');
+                foundSelectedInTable = true;
+            }
+            tr.className = rowClasses.join(' ');
 
             const battleTdClass = item.hc ? 'cell-today-hc-highlight' : '';
             const hcTdClass = item.hc ? 'cell-today-hc-highlight' : '';
@@ -192,6 +219,11 @@ $(document).ready(function () {
             renderedCount++;
         });
 
+        if (!foundSelectedInTable) {
+            selectedBattle = null;
+        }
+        syncRowSelectionUI();
+
         if (renderedCount > 0) {
             scheduleArea.show();
         } else {
@@ -199,12 +231,31 @@ $(document).ready(function () {
         }
     }
 
+    // スケジュール表の行クリックで選択
+    $('#schedule-table tbody').on('click', 'tr', function () {
+        const battle = parseInt($(this).attr('data-battle'), 10);
+        if (isNaN(battle)) return;
+
+        $('#schedule-table tbody tr').removeClass('is-selected');
+        $(this).addClass('is-selected');
+        selectedBattle = battle;
+        syncRowSelectionUI();
+    });
+
+    // 「総戦闘回数をこの行に合わせる」ボタン
+    $('#apply-row-battle-btn').on('click', function () {
+        if (selectedBattle === null) return;
+        $('#input-battle').val(selectedBattle);
+        selectedBattle = null;
+        updateSchedules();
+    });
+
     // 入力欄の変更
     $('#input-battle').on('input', function () {
         updateSchedules();
     });
 
-    // +1 / +10 / +100 / -1 / -10 / -100 補助ボタン
+    // +10000 / +1000 / +100 / +10 / +1 / -10000 / -1000 / -100 / -10 / -1 補助ボタン
     $('.inc-btn').on('click', function () {
         const addVal = parseInt($(this).data('add'), 10);
         const currentVal = parseInt($('#input-battle').val(), 10);
